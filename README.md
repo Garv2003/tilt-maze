@@ -67,6 +67,7 @@ scripts/
   verify-levels.js     solvability and shape checks
   simulate-physics.js  headless autopilot over every level
   make-icons.js        regenerates the app icons from code
+  make-sounds.js       regenerates the three sound cues from sine waves
 ```
 
 ### Input
