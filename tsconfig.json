@@ -2,6 +2,8 @@
   "extends": "eslint-config-react-native-wcandillon/tsconfig.base",
   "compilerOptions": {
     "strict": true,
-    "resolveJsonModule": true
+    "resolveJsonModule": true,
+    "module": "preserve",
+    "moduleResolution": "bundler"
   }
 }
