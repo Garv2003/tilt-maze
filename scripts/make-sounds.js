@@ -21,22 +21,41 @@ const OUT = path.join(__dirname, '..', 'assets', 'sounds');
  * seconds, then decays exponentially with time constant `decay`. Its pitch
  * moves linearly from `from` Hz to `to` Hz over `glide` seconds.
  */
-function voice({ start = 0, from, to = from, glide = 1, gain, attack = 0.0025, decay }) {
+function voice({
+  start = 0,
+  from,
+  to = from,
+  glide = 1,
+  gain,
+  attack = 0.0025,
+  decay,
+}) {
   return { start, from, to, glide, gain, attack, decay };
 }
 
 /** The three cues, as voices mixed over a fixed length in seconds. */
 const CUES = {
-  tap: { length: 0.07, voices: [voice({ from: 880, gain: 0.8, decay: 0.022 })] },
+  tap: {
+    length: 0.07,
+    voices: [voice({ from: 880, gain: 0.8, decay: 0.022 })],
+  },
   fall: {
     length: 0.34,
-    voices: [voice({ from: 320, to: 140, glide: 0.34, gain: 0.775, decay: 0.11 })],
+    voices: [
+      voice({ from: 320, to: 140, glide: 0.34, gain: 0.775, decay: 0.11 }),
+    ],
   },
   win: {
     length: 0.5,
     voices: [
       voice({ from: 660, gain: 0.9, attack: 0.003, decay: 0.113 }),
-      voice({ start: 0.1225, from: 990, gain: 0.215, attack: 0.003, decay: 0.2 }),
+      voice({
+        start: 0.1225,
+        from: 990,
+        gain: 0.215,
+        attack: 0.003,
+        decay: 0.2,
+      }),
     ],
   },
 };
@@ -53,7 +72,8 @@ function render({ length, voices }) {
       const local = t - v.start;
       if (local < 0) return;
       const pitch = v.from + (v.to - v.from) * Math.min(1, local / v.glide);
-      const envelope = Math.min(1, local / v.attack) * Math.exp(-local / v.decay);
+      const envelope =
+        Math.min(1, local / v.attack) * Math.exp(-local / v.decay);
       sum += v.gain * envelope * Math.sin(phases[i]);
       phases[i] += (2 * Math.PI * pitch) / RATE;
     });
