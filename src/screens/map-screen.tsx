@@ -28,6 +28,7 @@ import { MAX_STARS, starString } from '../game/stars';
 import { alpha, colors, FRAME } from '../game/theme';
 import { useSmoothTilt, useTilt } from '../game/use-tilt';
 import { isWorldStart, worldName, worldOf, worldStats } from '../game/worlds';
+import { UpdateBanner } from '../update-banner';
 
 const TILE = 26;
 const RAIL = 56;
@@ -318,6 +319,7 @@ export const MapScreen = ({
         getItemLayout={getItemLayout}
         ListHeaderComponent={
           <View onLayout={onHeaderLayout}>
+            <UpdateBanner />
             <View style={styles.headerRow}>
               <Text style={styles.title}>TILT MAZE</Text>
               <Pressable

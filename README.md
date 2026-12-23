@@ -191,3 +191,22 @@ FAIL  Detour       15 rects    5.0s  par 16s  overlap 0.000  <- clipped pit at c
   gravity vector, which has no unique solution once the device is on its side.
 - Progress, ghosts and settings live only on this device. There is no account, no
   network call, and nothing leaves the phone.
+
+## Releasing the Android app
+
+Signed APKs are published to the shared public `Garv2003/releases` repository as two releases:
+`tiltmaze-v<version>` (one per version) and `tiltmaze-latest` (always the newest `tiltmaze.apk`; created on
+the first publish). Settings live in `release.env`; the game is offline, so no API URL is baked in. Stable
+download link:
+`https://github.com/Garv2003/releases/releases/download/tiltmaze-latest/tiltmaze.apk`.
+
+```sh
+yarn apk           # build and sign dist/tiltmaze.apk, then smoke-test it
+yarn apk:publish   # bump the version, build, and create the GitHub releases
+```
+
+- The signing key is `~/.android-keys/tiltmaze.jks` with `tiltmaze.properties` beside it. Back both up:
+  a lost key means players must uninstall before they can install an update.
+- Write the release notes in `changelog/<version>.md` before publishing.
+- Installed apps check the `tiltmaze-latest` release when the level map opens and offer the download when it
+  is newer. The banner never appears during a run.

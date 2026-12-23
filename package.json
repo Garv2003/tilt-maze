@@ -13,8 +13,11 @@
     "verify:physics": "node scripts/simulate-physics.js",
     "verify:worlds": "node scripts/verify-worlds.js",
     "verify:types": "tsc --noEmit --ignoreDeprecations 6.0",
-    "verify": "yarn verify:types && yarn lint && yarn verify:levels && yarn verify:worlds && yarn verify:physics",
-    "icons": "node scripts/make-icons.js"
+    "verify": "yarn verify:types && yarn lint && yarn verify:levels && yarn verify:worlds && yarn verify:physics && yarn test",
+    "icons": "node scripts/make-icons.js",
+    "test": "node --experimental-transform-types --no-warnings --test src/game/*.test.ts",
+    "apk": "bash scripts/release-android.sh",
+    "apk:publish": "bash scripts/release-android.sh --bump --publish"
   },
   "dependencies": {
     "@expo/metro-runtime": "58.0.19",

@@ -4,6 +4,11 @@
     "strict": true,
     "resolveJsonModule": true,
     "module": "preserve",
-    "moduleResolution": "bundler"
-  }
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true
+  },
+  "exclude": [
+    "node_modules",
+    "**/*.test.ts"
+  ]
 }

@@ -13,13 +13,16 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "dev.garvlabs.tiltmaze"
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
-      }
+      },
+      "package": "dev.garvlabs.tiltmaze",
+      "versionCode": 1
     },
     "web": {
       "favicon": "./assets/favicon.png"
