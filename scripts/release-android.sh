@@ -151,9 +151,9 @@ if (( PUBLISH )); then
   gh release create "$TAG" "dist/$APP.apk" --repo "$REPO" \
     --title "$NAME $VERSION for Android" --notes-file "dist/notes.md" --latest=false
   if gh release view "$LATEST_TAG" --repo "$REPO" >/dev/null 2>&1; then
-    gh release upload "$LATEST_TAG" "dist/$APP.apk" --repo "$REPO" --clobber
     gh release edit "$LATEST_TAG" --repo "$REPO" \
       --title "$NAME (latest: $VERSION)" --notes-file "dist/notes.md"
+    gh release upload "$LATEST_TAG" "dist/$APP.apk" --repo "$REPO" --clobber
   else
     gh release create "$LATEST_TAG" "dist/$APP.apk" --repo "$REPO" \
       --title "$NAME (latest: $VERSION)" --notes-file "dist/notes.md" --latest=false

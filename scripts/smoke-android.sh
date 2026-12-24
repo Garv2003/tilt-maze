@@ -27,6 +27,7 @@ if ! adb get-state >/dev/null 2>&1; then
   echo "smoke: booting emulator $AVD"
   nice -n 10 "$SDK/emulator/emulator" -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -memory 2048 >/tmp/tiltmaze-smoke-emu.log 2>&1 &
   emu_pid=$!
+  trap 'kill "$emu_pid" 2>/dev/null || true' EXIT
   # Bounded, and checked against the emulator process itself: a dead
   # process otherwise leaves `adb wait-for-device` (and the boot_completed
   # poll below it) blocked forever, since no device will ever enumerate.
