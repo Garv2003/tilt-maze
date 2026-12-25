@@ -269,7 +269,11 @@ func _draw() -> void:
 		var small := "You" if human[seat] and human.count(true) == 1 else "Player" if human[seat] else "Computer"
 		if waiting:
 			big = "In" if human[seat] else "+"
-		var size_ := 56 + int(_pop[seat] * 18.0)
-		draw_string(_font, Vector2(-16, 6), big, HORIZONTAL_ALIGNMENT_CENTER, 112, size_, ink)
 		draw_string(_font, Vector2(-98, 58), small, HORIZONTAL_ALIGNMENT_CENTER, 196, 26, ink)
+		# Stretched, not drawn at new font sizes: each new size costs a stutter.
+		var wide := _font.get_string_size(big, HORIZONTAL_ALIGNMENT_LEFT, -1, 56).x
+		var grow := minf(1.0, 116.0 / maxf(wide, 1.0)) * (1.0 + _pop[seat] * 0.32)
+		var spin := PI if turned else 0.0
+		draw_set_transform(pad.get_center() + Vector2(40, 6).rotated(spin), spin, Vector2(grow, grow))
+		draw_string(_font, Vector2(-wide / 2.0, 0), big, HORIZONTAL_ALIGNMENT_LEFT, -1, 56, ink)
 	draw_set_transform(Vector2.ZERO)

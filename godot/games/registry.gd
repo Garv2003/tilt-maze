@@ -74,7 +74,17 @@ const LIST := [
 	["face_off", "Face Off", "Versus", "Beat rival %d", [1, 2]],
 	["hair_trigger", "Hair Trigger", "Versus", "Beat rival %d", [1, 2]],
 	["drift_ring", "Drift Ring", "Tap", "Best %d", [1, 2]],
+	["blackout", "Blackout", "Remember", "Best %d"],
+	["ghost_step", "Ghost Step", "Remember", "Best %d"],
+	["shifty_pairs", "Shifty Pairs", "Remember", "Best %d"],
+	["turntable", "Turntable", "Think", "Best %d"],
+	["odd_shape", "Odd Shape", "Tap", "Best %d"],
 	["not_me", "Not Me", "Together", "Won %d", [1, 4]],
+	["which_me", "Which Me", "Together", "Won %d", [1, 4]],
+	["here_cat", "Here, Cat", "Together", "Won %d", [1, 4]],
+	["recoil_room", "Recoil Room", "Together", "Won %d", [1, 4]],
+	["low_tide", "Low Tide", "Together", "Won %d", [1, 4]],
+	["last_brake", "Last Brake", "Together", "Won %d", [1, 4]],
 ]
 
 
