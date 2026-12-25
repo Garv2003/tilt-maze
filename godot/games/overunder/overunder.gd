@@ -15,6 +15,8 @@ const START_SPEED := 5.0
 const MAX_SPEED := 11.0
 const LATE := 0.16  # a swap this close to the end earns a bonus
 const LATE_BONUS := 5
+const DOT_BONUS := 3
+const DOTS_FROM := 25.0  # the first stretch is only about swapping
 const AHEAD := 24.0
 ## One mistake is forgiven before this distance, while the rule is still new.
 const RESCUE_UNTIL := 90.0
@@ -24,6 +26,7 @@ var track: Array[Dictionary] = []  # {kind, from, to, pit}
 var x := 0.0
 var high := false
 var bonus := 0
+var dots := 0  # taken in a row
 var over := false
 
 var _rescued := false
@@ -41,10 +44,11 @@ func restart() -> void:
 	x = 0.0
 	high = false
 	bonus = 0
+	dots = 0
 	over = false
 	_rescued = false
 	_height = 0.0
-	track = [{"kind": Kind.LOW, "from": -10.0, "to": 6.0, "pit": false}]
+	track = [{"kind": Kind.LOW, "from": -10.0, "to": 6.0, "pit": false, "dot": false, "dot_high": false}]
 	_extend()
 	hud.score(0)
 
@@ -72,6 +76,8 @@ func _extend() -> void:
 			seconds = rng.randf_range(0.3, 0.7) + 0.2 * calm
 		track.append({
 			"kind": kind, "from": from, "to": from + speed * seconds, "pit": rng.randf() < 0.5,
+			# A dot waits on one of two open ways, so it can cost an extra swap.
+			"dot": kind == Kind.BOTH and from > DOTS_FROM and rng.randf() < 0.65, "dot_high": rng.randf() < 0.5,
 		})
 	while track[0].to < x - 6.0:
 		track.pop_front()
@@ -116,7 +122,26 @@ func advance(delta: float) -> void:
 		hud.shake(14)
 		hud.finish(score())
 		return
+	_take_dot(current())
 	hud.message.text = str(score())
+
+
+static func dot_at(part: Dictionary) -> float:
+	return lerpf(part.from, part.to, 0.6)
+
+
+func _take_dot(part: Dictionary) -> void:
+	if not part.dot or x < dot_at(part) - RADIUS:
+		return
+	part.dot = false
+	if part.dot_high != high:
+		dots = 0
+		return
+	dots += 1
+	bonus += DOT_BONUS
+	hud.show_hint("DOT +%d" % DOT_BONUS, 1.0)
+	hud.play("good", 1.0 + minf(dots, 10) * 0.1)
+	hud.buzz(8)
 
 
 func _process(delta: float) -> void:
@@ -153,6 +178,11 @@ func _draw() -> void:
 			draw_rect(Rect2(from, top, width, floor_y - top), Color.WHITE)
 		elif part.kind != Kind.LOW:
 			draw_rect(Rect2(from, top, width + 1.0, slab), Color.WHITE)
+	for part in track:
+		if part.dot:
+			var spot := Vector2(left + dot_at(part) * unit, floor_y - ((TOP if part.dot_high else 0.0) + RADIUS) * unit)
+			draw_circle(spot, unit * 0.2, Color.BLACK, true, -1.0, true)
+			draw_circle(spot, unit * 0.13, Ui.ACCENT, false, unit * 0.07, true)
 	var at := Vector2(view.x * 0.25, floor_y - (_height + RADIUS) * unit)
 	draw_circle(at, RADIUS * unit + 6.0, Color.BLACK, true, -1.0, true)
 	draw_circle(at, RADIUS * unit, Ui.ACCENT, true, -1.0, true)

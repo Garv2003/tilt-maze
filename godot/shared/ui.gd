@@ -1,7 +1,8 @@
 extends RefCounted
 ## Black and white controls used by every screen.
 
-enum Kind { PLAIN, ACCENT, OUTLINE }
+## DARK and INK are for buttons that sit on a coloured tray.
+enum Kind { PLAIN, ACCENT, OUTLINE, DARK, INK }
 
 ## The one colour in a game, kept for the thing you control or chase. It is the
 ## colour of the tray the game sits in, set before the game opens.
@@ -31,16 +32,16 @@ static func button(text: String, kind := Kind.PLAIN) -> Button:
 
 
 static func style(node: Button, kind: Kind) -> void:
-	var fill: Color = [Color.WHITE, ACCENT, Color.BLACK][kind]
-	var edge: Color = [Color.WHITE, ACCENT, Color.WHITE][kind]
+	var fill: Color = [Color.WHITE, ACCENT, Color.BLACK, Color.BLACK, Color.TRANSPARENT][kind]
+	var edge: Color = [Color.WHITE, ACCENT, Color.WHITE, Color.BLACK, Color.BLACK][kind]
 	node.add_theme_stylebox_override("normal", box(fill, edge, 4, 24))
 	node.add_theme_stylebox_override("hover", box(fill, edge, 4, 24))
 	node.add_theme_stylebox_override("pressed", box(DIM, edge, 4, 24))
-	var focus := box(Color.TRANSPARENT, ACCENT if kind == Kind.OUTLINE else Color.WHITE, 6, 30)
+	var focus := box(Color.TRANSPARENT, [Color.WHITE, Color.WHITE, ACCENT, Color.BLACK, Color.BLACK][kind], 6, 30)
 	focus.draw_center = false
 	focus.set_expand_margin_all(9)
 	node.add_theme_stylebox_override("focus", focus)
-	var ink := Color.WHITE if kind == Kind.OUTLINE else Color.BLACK
+	var ink := Color.WHITE if kind in [Kind.OUTLINE, Kind.DARK] else Color.BLACK
 	for state in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
 		node.add_theme_color_override(state, ink)
 	node.add_theme_color_override("font_pressed_color", Color.WHITE)

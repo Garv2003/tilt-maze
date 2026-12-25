@@ -302,7 +302,9 @@ func _process(delta: float) -> void:
 
 func refresh() -> void:
 	_fit_camera()
-	_block.transform = _pose()
+	var pose := _pose()
+	if pose != _block.transform:  # a still picture is not drawn again
+		_block.transform = pose
 	if _dirty:
 		_dirty = false
 		_place_tiles()
@@ -433,5 +435,7 @@ func _fit_camera() -> void:
 	var unit := maxf(maxf(box.size.x / room.size.x, box.size.y / room.size.y), 1.0 / 120.0)
 	var off := (room.get_center() - view / 2.0) * unit
 	var middle := box.get_center() + Vector2(-off.x, off.y)
-	_camera.size = view.x * unit
-	_camera.position = _camera.basis * Vector3(middle.x, middle.y, 40.0)
+	var place: Vector3 = _camera.basis * Vector3(middle.x, middle.y, 40.0)
+	if not is_equal_approx(_camera.size, view.x * unit) or not place.is_equal_approx(_camera.position):  # a still picture is not drawn again
+		_camera.size = view.x * unit
+		_camera.position = place

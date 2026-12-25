@@ -9,23 +9,36 @@ const Save := preload("res://shared/save.gd")
 const Settings := preload("res://shared/settings.gd")
 const Sfx := preload("res://shared/sfx.gd")
 const Registry := preload("res://games/registry.gd")
+const Sheet := preload("res://shared/sheet.gd")
 
 const MARGIN := 24
 const PAD := 20
 const GAP := 14
 const PICTURE := 201.0
+const FEW := 6  # games a tray shows until it is opened
 const TRAY := PICTURE * 3 + GAP * 2 + PAD * 2  # three pictures across
 const TOGGLES := [
 	["sound", "Sound"], ["vibration", "Vibration"], ["effects", "Shake and sparks"],
-	["use_tilt", "Tilt the phone to steer"], ["show_fps", "Show frame rate"],
+	["use_tilt", "Tilt to steer"], ["show_fps", "Show frame rate"],
 ]
+## Ways to narrow the list: name, fewest and most players that must fit.
+const FILTERS := [["All games", 0, 0], ["1 player", 1, 1], ["2 players", 2, 2], ["Group", 3, 99]]
 
 var _scroll := ScrollContainer.new()
 var _list := VBoxContainer.new()
 var _trays := GridContainer.new()
-var _again := Ui.button("")
-var _bests := {}
-var _settings: Control
+var _hero := PanelContainer.new()
+var _hero_picture := TextureRect.new()
+var _hero_name := Ui.label("", 52)
+var _hero_best := Ui.label("", 30)
+var _hero_id := ""
+var _filter := 0
+var _chips := HBoxContainer.new()
+var _open := {}  # trays showing all their games
+var _parts := {}  # category: {tray, grid, more}
+var _bests := {}  # id: the label under its card
+var _opener: Button
+var _settings: Sheet
 var _sfx := Sfx.new()
 
 
@@ -57,25 +70,15 @@ func _ready() -> void:
 	options.pressed.connect(_open_settings)
 	top.add_child(options)
 
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", GAP)
-	_list.add_child(row)
-	var surprise := Ui.button("Surprise me", Ui.Kind.OUTLINE)
-	for button in [_again, surprise]:
-		button.custom_minimum_size = Vector2(0, 100)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(button)
-	_again.pressed.connect(func() -> void: _choose(Settings.last_game))
-	surprise.pressed.connect(_surprise)
-
+	_make_hero()
+	_make_filters()
 	_trays.add_theme_constant_override("h_separation", 22)
 	_trays.add_theme_constant_override("v_separation", 22)
 	_list.add_child(_trays)
-	var grids := {}
 	for entry in Registry.LIST:
-		if not grids.has(entry[2]):
-			grids[entry[2]] = _tray(entry[2])
-		grids[entry[2]].add_child(_card(entry))
+		if not _parts.has(entry[2]):
+			_tray(entry[2])
+	_fill_all()
 	_space(50)
 	refresh()
 	_fit()
@@ -88,29 +91,140 @@ func _space(height: float) -> void:
 	_list.add_child(gap)
 
 
-func _tray(group: String) -> GridContainer:
+## The next thing to play, big enough to hit without looking.
+func _make_hero() -> void:
+	_list.add_child(_hero)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	_hero.add_child(row)
+	var back := ColorRect.new()
+	back.color = Color.BLACK
+	back.custom_minimum_size = Vector2(230, 230)
+	row.add_child(back)
+	_hero_picture.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_hero_picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_hero_picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	back.add_child(_hero_picture)
+	var side := VBoxContainer.new()
+	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	side.add_theme_constant_override("separation", 0)
+	row.add_child(side)
+	for line in [_hero_name, _hero_best]:
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		line.add_theme_color_override("font_color", Color.BLACK)
+		side.add_child(line)
+	var push := Control.new()
+	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(push)
+	var both := HBoxContainer.new()
+	both.add_theme_constant_override("separation", GAP)
+	side.add_child(both)
+	var play := Ui.button("Play", Ui.Kind.DARK)
+	var surprise := Ui.button("Surprise me", Ui.Kind.INK)
+	for button in [play, surprise]:
+		button.custom_minimum_size = Vector2(150 if button == play else 212, 100)
+		both.add_child(button)
+	surprise.add_theme_font_size_override("font_size", 32)
+	play.pressed.connect(func() -> void: _choose(_hero_id))
+	surprise.pressed.connect(_surprise)
+	_opener = play
+
+
+func _fits(entry: Array, filter: int) -> bool:
+	var need: Array = FILTERS[filter]
+	var fits: Array = Registry.players(entry)
+	return filter == 0 or fits[0] <= need[2] and fits[1] >= need[1]
+
+
+func _make_filters() -> void:
+	var row := _chips
+	row.add_theme_constant_override("separation", 10)
+	_list.add_child(row)
+	var chips: Array[Button] = []
+	for i in FILTERS.size():
+		if not Registry.LIST.any(func(entry: Array) -> bool: return _fits(entry, i)):
+			continue
+		var chip := Ui.button(FILTERS[i][0], Ui.Kind.PLAIN if i == _filter else Ui.Kind.OUTLINE)
+		chip.custom_minimum_size = Vector2(158, 88)
+		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip.add_theme_font_size_override("font_size", 30)
+		chip.mouse_filter = Control.MOUSE_FILTER_PASS
+		row.add_child(chip)
+		chips.append(chip)
+		chip.pressed.connect(func() -> void:
+			_filter = i
+			_sfx.play("tap")
+			for other in chips:
+				Ui.style(other, Ui.Kind.PLAIN if other == chip else Ui.Kind.OUTLINE)
+			_fill_all())
+
+
+func _tray(group: String) -> void:
 	var tray := PanelContainer.new()
 	tray.custom_minimum_size.x = TRAY
 	tray.size_flags_vertical = Control.SIZE_FILL
 	tray.mouse_filter = Control.MOUSE_FILTER_PASS
-	var box := Ui.box(Registry.GROUPS[group][0], Color.BLACK, 0, 30)
-	box.set_content_margin_all(PAD)
-	box.content_margin_top = 10
-	tray.add_theme_stylebox_override("panel", box)
+	tray.add_theme_stylebox_override("panel", _tray_box(group, 10))
 	_trays.add_child(tray)
 	var inside := VBoxContainer.new()
 	inside.add_theme_constant_override("separation", 6)
 	tray.add_child(inside)
+	var head := HBoxContainer.new()
+	head.custom_minimum_size.y = 88
+	inside.add_child(head)
 	var title := Ui.label(group, 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.add_theme_color_override("font_color", Color.BLACK)
-	inside.add_child(title)
+	head.add_child(title)
+	var more := Ui.button("", Ui.Kind.INK)
+	more.custom_minimum_size = Vector2(170, 76)
+	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	more.add_theme_font_size_override("font_size", 28)
+	more.mouse_filter = Control.MOUSE_FILTER_PASS
+	more.pressed.connect(func() -> void:
+		_open[group] = not _open.get(group, false)
+		_sfx.play("tap")
+		_fill(group, Save.all()))
+	head.add_child(more)
 	var grid := GridContainer.new()
 	grid.columns = 3
 	grid.add_theme_constant_override("h_separation", GAP)
 	grid.add_theme_constant_override("v_separation", GAP)
 	inside.add_child(grid)
-	return grid
+	_parts[group] = {"tray": tray, "grid": grid, "more": more}
+
+
+func _tray_box(group: String, top: int) -> StyleBoxFlat:
+	var box := Ui.box(Registry.GROUPS[group][0], Color.BLACK, 0, 30)
+	box.set_content_margin_all(PAD)
+	box.content_margin_top = top
+	return box
+
+
+func _fill_all() -> void:
+	var saved := Save.all()
+	for group in _parts:
+		_fill(group, saved)
+
+
+## Only the cards on show exist, so a long list costs nothing.
+func _fill(group: String, saved: Dictionary) -> void:
+	var part: Dictionary = _parts[group]
+	for card in part.grid.get_children():
+		part.grid.remove_child(card)
+		card.queue_free()
+	var fitting := Registry.LIST.filter(func(entry: Array) -> bool: return entry[2] == group and _fits(entry, _filter))
+	for entry in Registry.LIST:
+		if entry[2] == group:
+			_bests.erase(entry[0])
+	part.tray.visible = not fitting.is_empty()
+	part.more.visible = fitting.size() > FEW
+	var open: bool = _open.get(group, false)
+	part.more.text = "Show less" if open else "All %d" % fitting.size()
+	for entry in fitting if open else fitting.slice(0, FEW):
+		part.grid.add_child(_card(entry))
+		_show_best(entry[0], saved)
 
 
 func _card(entry: Array) -> Button:
@@ -122,7 +236,9 @@ func _card(entry: Array) -> Button:
 	var focus := Ui.box(Color.TRANSPARENT, Color.BLACK, 6, 8)
 	focus.set_expand_margin_all(8)
 	card.add_theme_stylebox_override("focus", focus)
-	card.pressed.connect(func() -> void: _choose(entry[0]))
+	card.pressed.connect(func() -> void:
+		_opener = card
+		_choose(entry[0]))
 	# Pressing pushes the picture in, like a button in a tray.
 	var picture := TextureRect.new()
 	picture.size = Vector2(PICTURE, PICTURE)
@@ -148,7 +264,7 @@ func _card(entry: Array) -> Button:
 		line.add_theme_color_override("font_color", Color(0, 0, 0, spec[3]))
 		card.add_child(line)
 		lines.append(line)
-	_bests[entry[0]] = [lines[1], entry[3]]
+	_bests[entry[0]] = lines[1]
 	return card
 
 
@@ -159,15 +275,29 @@ func _fit() -> void:
 	_scroll.offset_bottom = -inset.size.y
 	var width := get_viewport().get_visible_rect().size.x - MARGIN * 2
 	_trays.columns = clampi(int((width + 22) / (TRAY + 22)), 1, 4)
+	_chips.size_flags_horizontal = Control.SIZE_FILL if _trays.columns == 1 else Control.SIZE_SHRINK_BEGIN
+
+
+func _best_text(id: String, saved: Dictionary) -> String:
+	return Registry.entry(id)[3] % saved[id] if saved.get(id, 0) > 0 else "Not played"
+
+
+func _show_best(id: String, saved: Dictionary) -> void:
+	_bests[id].text = _best_text(id, saved)
 
 
 func refresh() -> void:
+	var saved := Save.all()
 	for id in _bests:
-		var best := Save.best(id)
-		_bests[id][0].text = _bests[id][1] % best if best > 0 else "Not played"
-	_again.visible = Settings.last_game in Registry.ids()
-	if _again.visible:
-		_again.text = "Play %s" % Registry.entry(Settings.last_game)[1]
+		_show_best(id, saved)
+	_hero_id = Settings.last_game if Settings.last_game in Registry.ids() else "stack"
+	var entry := Registry.entry(_hero_id)
+	_hero.add_theme_stylebox_override("panel", _tray_box(entry[2], PAD))
+	_hero_picture.texture = load(Registry.thumb_path(_hero_id))
+	_hero_name.text = entry[1]
+	_hero_best.text = _best_text(_hero_id, saved)
+	if is_instance_valid(_opener) and _opener.is_inside_tree():
+		_opener.grab_focus.call_deferred(true)
 
 
 func _choose(id: String) -> void:
@@ -179,9 +309,11 @@ func _choose(id: String) -> void:
 
 ## Games not played yet come first, so none gets lost in the list.
 func _surprise() -> void:
-	var ids := Registry.ids()
-	ids.erase(Settings.last_game)
-	var fresh := ids.filter(func(id: String) -> bool: return Save.best(id) == 0)
+	var saved := Save.all()
+	var ids: Array = Registry.LIST.filter(_fits.bind(_filter)).map(func(entry: Array) -> String: return entry[0])
+	if ids.size() > 1:
+		ids.erase(Settings.last_game)
+	var fresh := ids.filter(func(id: String) -> bool: return saved.get(id, 0) == 0)
 	_choose((ids if fresh.is_empty() else fresh).pick_random())
 
 
@@ -189,39 +321,12 @@ func _open_settings() -> void:
 	if _settings != null:
 		return
 	_sfx.play("open")
-	_settings = ColorRect.new()
-	_settings.color = Color.BLACK
-	_settings.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_settings = Sheet.new()
 	add_child(_settings)
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_settings.add_child(centre)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 18)
-	centre.add_child(list)
-	list.add_child(Ui.label("Settings", 64))
-	for toggle in TOGGLES:
-		var button := Ui.button("", Ui.Kind.OUTLINE)
-		button.custom_minimum_size.x = 600
-		var show := func() -> void:
-			var on: bool = (Settings as GDScript).get(toggle[0])
-			button.text = "%s: %s" % [toggle[1], "on" if on else "off"]
-			Ui.style(button, Ui.Kind.PLAIN if on else Ui.Kind.OUTLINE)
-		show.call()
-		button.pressed.connect(func() -> void:
-			(Settings as GDScript).set(toggle[0], not (Settings as GDScript).get(toggle[0]))
-			Settings.store()
-			_sfx.play("tap")
-			show.call())
-		list.add_child(button)
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 16
-	list.add_child(gap)
-	var done := Ui.button("Done", Ui.Kind.ACCENT)
-	done.custom_minimum_size.x = 600
-	done.pressed.connect(close_settings)
-	list.add_child(done)
-	done.grab_focus(true)
+	_settings.open(Color.WHITE, "Settings")
+	_settings.switches(TOGGLES, 1, _sfx.play.bind("tap"))
+	_settings.buttons([["Done", close_settings]], Ui.Kind.DARK)
+	_settings.first.grab_focus(true)
 
 
 ## Returns false when there was nothing to close.

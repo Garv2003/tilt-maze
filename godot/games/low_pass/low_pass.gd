@@ -23,6 +23,7 @@ const SIGHT := 80.0
 const STEP := 4.0
 ## Below each height the score climbs 5, 4, 3 and 2 times as fast.
 const BANDS := [1.2, 2.2, 3.4, 4.8]
+const LOW := 3  # passing a ridge at this rate or better builds a streak
 const UNDER := 20  # points for flying through a gate
 
 enum Kind { RIDGE, TOWERS, GATE }
@@ -33,6 +34,7 @@ var passed := 0
 var points := 0.0
 var times := 0
 var over := false
+var _low := 0  # ridges passed low in a row
 ## Nearest first: {kind, depth, boxes: Array[Rect2], low, high, done, node, parts, paint}
 ## `low` and `high` are safe places to cross the row.
 var rows: Array[Dictionary] = []
@@ -144,6 +146,7 @@ func restart() -> void:
 		_place(row, depth)
 		depth += _spacing()
 	hud.score(0)
+	_low = 0
 	refresh()
 
 
@@ -268,7 +271,14 @@ func _pass(row: Dictionary) -> void:
 		hud.show_hint("THROUGH THE GATE  +%d" % UNDER, 1.5)
 		hud.burst(_camera.unproject_position(Vector3(at.x, at.y, 0)))
 		hud.buzz()
+	elif times >= LOW:
+		_low += 1
+		var worth := mini(_low, 6) * 2
+		points += worth
+		hud.play("good", 1.0 + minf(_low, 12) * 0.08)
+		hud.show_hint("LOW x%d  +%d" % [_low, worth], 1.5)
 	else:
+		_low = 0
 		hud.play("whoosh", 0.8 + times * 0.12)
 
 

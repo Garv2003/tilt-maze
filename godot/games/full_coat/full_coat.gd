@@ -244,10 +244,14 @@ func refresh() -> void:
 		if painted[_popping[i]] >= POP_TIME:
 			_popping.remove_at(i)
 	var ahead := Vector2(at) + Vector2(_way) * _part
-	_ball.position = Vector3(ahead.x, 0.4 + RADIUS, ahead.y)
+	var spot := Vector3(ahead.x, 0.4 + RADIUS, ahead.y)
+	if spot != _ball.position:  # a still picture is not drawn again
+		_ball.position = spot
 	# Stretches along the slide, which reads as speed.
 	var pull := 0.35 if sliding else 0.0
-	_ball.scale = Vector3(1.0 + absi(_way.x) * pull, 1.0 - pull * 0.3, 1.0 + absi(_way.y) * pull)
+	var shape := Vector3(1.0 + absi(_way.x) * pull, 1.0 - pull * 0.3, 1.0 + absi(_way.y) * pull)
+	if not shape.is_equal_approx(_ball.scale):
+		_ball.scale = shape
 
 
 ## A bare tile lies low and dark. Paint makes it jump up and turn white.
@@ -285,5 +289,7 @@ func _fit_camera() -> void:
 	var unit := maxf(maxf(box.size.x / space.size.x, box.size.y / space.size.y), 1.0 / 110.0)
 	var off := (space.get_center() - view / 2.0) * unit
 	var middle := box.get_center() + Vector2(-off.x, off.y)
-	_camera.size = view.x * unit
-	_camera.position = _camera.basis * Vector3(middle.x, middle.y, 40.0)
+	var place: Vector3 = _camera.basis * Vector3(middle.x, middle.y, 40.0)
+	if not is_equal_approx(_camera.size, view.x * unit) or not place.is_equal_approx(_camera.position):  # a still picture is not drawn again
+		_camera.size = view.x * unit
+		_camera.position = place

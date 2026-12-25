@@ -11,11 +11,14 @@ const Save := preload("res://shared/save.gd")
 const Settings := preload("res://shared/settings.gd")
 const Sfx := preload("res://shared/sfx.gd")
 const Fx := preload("res://shared/fx.gd")
+const Sheet := preload("res://shared/sheet.gd")
 
 const TOP := 190.0  # height kept for the title and score
 const BOTTOM := 110.0  # height kept for the hint
 ## Ignores presses right after the end, so a late tap does not skip the score.
-const PANEL_DELAY := 0.45
+const PANEL_DELAY := 0.35
+const LOOK_BACK := 0.45  # how long the end of a run stays in view
+const LOOK_LONGER := 1.0  # and the final board of a match
 
 var id := ""
 var title := Ui.label("", 28, 0.75)
@@ -27,9 +30,11 @@ var _sfx := Sfx.new()
 var _fx := Fx.new()
 var _fps := Ui.label("", 20, 0.5)
 var _pause_button := Ui.button("II", Ui.Kind.OUTLINE)
-var _panel: Control
+var _panel: Sheet
+var _how := ""  # the first hint, shown again on pause
 var _panel_wait := 0.0
 var _hint_left := 0.0
+var _inset := Rect2()  # kept, because asking a phone for it is slow
 var _title_seen := ""
 
 
@@ -85,18 +90,17 @@ func _ready() -> void:
 
 ## Keeps the bar clear of notches and rounded corners.
 func _fit() -> void:
-	var inset := Ui.insets(get_viewport())
-	_root.offset_top = inset.position.y
-	_root.offset_bottom = -inset.size.y
+	_inset = Ui.insets(get_viewport())
+	_root.offset_top = _inset.position.y
+	_root.offset_bottom = -_inset.size.y
 
 
 ## The part of the screen a game may draw in, in viewport units.
 func area() -> Rect2:
 	var view := _root.get_viewport_rect().size
-	var inset := Ui.insets(get_viewport())
 	return Rect2(
-		28.0, TOP + inset.position.y,
-		view.x - 56.0, view.y - TOP - BOTTOM - inset.position.y - inset.size.y
+		28.0, TOP + _inset.position.y,
+		view.x - 56.0, view.y - TOP - BOTTOM - _inset.position.y - _inset.size.y
 	)
 
 
@@ -117,6 +121,8 @@ func score(value: Variant) -> void:
 
 func show_hint(text: String, seconds := 8.0) -> void:
 	hint.text = Ui.sentence(text)
+	if _how == "":
+		_how = hint.text
 	_hint_left = seconds
 
 
@@ -146,7 +152,12 @@ func finish(value: int, headline := "") -> void:
 	buzz(60)
 	if headline == "":
 		headline = "NEW BEST" if record else "SCORE"
-	_open_panel(headline, str(value), "BEST %d" % top, [["PLAY AGAIN", retry.emit]])
+	var detail := "%d more to beat your best of %d" % [top - value + 1, top]
+	if record:
+		detail = "Your best was %d" % before if before > 0 else "Your first score"
+	elif value == top:
+		detail = "Same as your best"
+	_open_panel(headline, str(value), detail, [["PLAY AGAIN", retry.emit]], LOOK_BACK)
 
 
 ## Ends a match with no score, such as two players on one phone. Pass `lost`
@@ -154,7 +165,7 @@ func finish(value: int, headline := "") -> void:
 func finish_match(headline: String, detail := "", lost := false) -> void:
 	play("bad" if lost else "win")
 	buzz(60)
-	_open_panel(headline, "", detail, [["PLAY AGAIN", retry.emit]])
+	_open_panel(headline, "", detail, [["PLAY AGAIN", retry.emit]], LOOK_LONGER)
 
 
 ## Ends a level. `level` is saved as the highest one cleared; the game deals the
@@ -163,13 +174,13 @@ func cleared(level: int, headline := "CLEARED", detail := "") -> void:
 	Save.submit(id, level)
 	play("win")
 	buzz(30)
-	_open_panel(headline, "", detail, [["NEXT", next.emit], ["AGAIN", retry.emit]])
+	_open_panel(headline, "", detail, [["NEXT", next.emit], ["AGAIN", retry.emit]], LOOK_BACK)
 
 
 func pause() -> void:
 	if _panel != null:
 		return
-	_open_panel("PAUSED", "", "", [["RESUME", Callable()], ["RESTART", retry.emit]])
+	_open_panel("PAUSED", "", _how, [["RESUME", Callable()], ["RESTART", retry.emit]], 0.0, true)
 	get_tree().paused = true
 
 
@@ -177,36 +188,24 @@ func is_open() -> bool:
 	return _panel != null
 
 
-func _open_panel(headline: String, big: String, detail: String, choices: Array) -> void:
+func _open_panel(headline: String, big: String, detail: String, choices: Array, wait: float, switches := false) -> void:
 	_close_panel(false)
-	_panel_wait = PANEL_DELAY
-	_panel = ColorRect.new()
-	_panel.color = Color(0, 0, 0, 0.88)
-	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_panel_wait = wait + PANEL_DELAY
+	_panel = Sheet.new()
 	add_child(_panel)
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_panel.add_child(centre)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 22)
-	centre.add_child(list)
-	list.add_child(Ui.label(Ui.sentence(headline), 60))
+	_panel.open(Ui.ACCENT, Ui.sentence(headline), wait)
 	if big != "":
-		list.add_child(Ui.label(big, 168))
+		_panel.text(big, 150)
 	if detail != "":
-		list.add_child(Ui.label(Ui.sentence(detail), 32, 0.85))
-	var first: Button
-	for choice in choices + [["MENU", back.emit]]:
-		var kind := Ui.Kind.ACCENT if first == null else Ui.Kind.OUTLINE
-		var button := Ui.button(Ui.sentence(choice[0]), kind)
-		button.pressed.connect(_choose.bind(choice[1]))
-		list.add_child(button)
-		if first == null:
-			first = button
+		_panel.text(Ui.sentence(detail), 32, 0.8)
+	var ready_choices := (choices + [["MENU", back.emit]]).map(func(choice: Array) -> Array:
+		return [Ui.sentence(choice[0]), _choose.bind(choice[1])])
+	_panel.buttons([ready_choices[0]], Ui.Kind.DARK)
+	_panel.buttons(ready_choices.slice(1))
+	if switches:
+		_panel.switches([["sound", "Sound"], ["vibration", "Buzz"]], 2, play.bind("tap"))
 	# Ready for Enter or a gamepad, with the outline hidden until keys are used.
-	first.grab_focus(true)
-	_panel.modulate.a = 0.0
-	create_tween().tween_property(_panel, "modulate:a", 1.0, 0.15)
+	_panel.first.grab_focus(true)
 
 
 func _choose(action: Callable) -> void:

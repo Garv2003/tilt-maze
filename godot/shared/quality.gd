@@ -26,10 +26,11 @@ func _ready() -> void:
 
 
 ## The menu only draws when something changes; games run at a steady rate that
-## divides the screen's, so 120 Hz screens show 60 even frames.
-func set_playing(on: bool) -> void:
+## divides the screen's, so 120 Hz screens show 60 even frames. In a `calm` game,
+## one that waits for the player, a still picture is not drawn again either.
+func set_playing(on: bool, calm := false) -> void:
 	_playing = on
-	OS.low_processor_usage_mode = not on
+	OS.low_processor_usage_mode = calm or not on
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_keep_on(on)
 	var rate := DisplayServer.screen_get_refresh_rate()

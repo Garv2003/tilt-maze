@@ -10,6 +10,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Shapes := preload("res://shared/shapes.gd")
 const Hud := preload("res://shared/hud.gd")
 const Save := preload("res://shared/save.gd")
 const Mind := preload("res://shared/mind.gd")
@@ -63,6 +64,7 @@ var _undo: Button
 
 
 func open_duel(id: String, title: String, hint: String) -> void:
+	Shapes.prepare(self)
 	_id = id
 	_name = title
 	_hint = hint
@@ -389,9 +391,9 @@ func _draw_plate(side: int) -> void:
 ## The two sides: a solid disc and a ring.
 func draw_piece(side: int, at: Vector2, radius: float) -> void:
 	if side == 0:
-		draw_circle(at, radius, Ui.ACCENT, true, -1.0, true)
+		Shapes.disc(self, at, radius, Ui.ACCENT)
 	else:
-		draw_circle(at, radius * 0.8, Color.WHITE, false, radius * 0.36, true)
+		Shapes.ring(self, at, radius * 0.98, 0.35, Color.WHITE)
 
 
 func rounded(rect: Rect2, fill: Color, radius: float, edge := Color.BLACK, width := 0) -> void:

@@ -5,6 +5,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Shapes := preload("res://shared/shapes.gd")
 const Hud := preload("res://shared/hud.gd")
 const Tilt := preload("res://shared/tilt.gd")
 const Marble := preload("res://games/maze/physics.gd")
@@ -38,11 +39,11 @@ var _walls: Array[Rect2] = [
 var _tilt := Tilt.new()
 var _smooth := Vector2.ZERO
 var hud := Hud.new()
-var _box := StyleBoxFlat.new()
 
 
 func _ready() -> void:
 	add_child(_tilt)
+	Shapes.prepare(self)
 	hud.setup(self, "sinkhole", "SINKHOLE", "ROLL TO THE RING")
 	restart()
 
@@ -153,7 +154,6 @@ func to_screen(at: Vector2) -> Vector2:
 func _draw() -> void:
 	var origin := to_screen(Vector2.ZERO)
 	var cell := to_screen(Vector2.RIGHT).x - origin.x
-	_box.bg_color = Color.WHITE
 	for y in SIZE.y:
 		for x in SIZE.x:
 			var tile := Vector2i(x, y)
@@ -162,8 +162,7 @@ func _draw() -> void:
 				continue
 			var side := cell * 0.94 * (0.35 + 0.65 * full)
 			var centre := origin + (Vector2(tile) + Vector2(0.5, 0.5)) * cell
-			_box.set_corner_radius_all(int(side * 0.14))
-			draw_style_box(_box, Rect2(centre - Vector2(side, side) / 2, Vector2(side, side)))
+			Shapes.tile(self, centre, side, 0.14, Color.WHITE)
 	var goal := origin + (Vector2(ring) + Vector2(0.5, 0.5)) * cell
 	draw_circle(goal, cell * 0.3, Color.BLACK, false, cell * 0.12 + 10.0, true)
 	draw_circle(goal, cell * 0.3, Ui.ACCENT, false, cell * 0.12, true)

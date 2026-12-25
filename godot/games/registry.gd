@@ -14,9 +14,14 @@ const GROUPS := {
 	"Versus": [Color("ff8fb8"), -1],
 	"Cards": [Color("f2eee4"), 5],
 	"Remember": [Color("c7e86b"), 1],
+	"Together": [Color("ff6f7d"), 3],
 }
 
-## id, title, category, and how the saved best reads on the menu.
+## Categories whose games wait for the player.
+const CALM := ["Think", "Numbers", "Versus", "Cards", "Remember"]
+
+## id, title, category, how the saved best reads on the menu, and the fewest and
+## most players when it is not a game for one.
 const LIST := [
 	["maze", "Tilt Maze", "Steer", "Level %d"],
 	["sinkhole", "Sinkhole", "Steer", "Best %d"],
@@ -53,12 +58,18 @@ const LIST := [
 	["inkling", "Inkling", "Numbers", "Board %d"],
 	["island_hop", "Island Hop", "Numbers", "Map %d"],
 	["six_pack", "Six Pack", "Numbers", "Board %d"],
-	["flip_side", "Flip Side", "Versus", "Beat level %d"],
-	["four_fall", "Four Fall", "Versus", "Beat level %d"],
-	["fenced_in", "Fenced In", "Versus", "Beat level %d"],
-	["kingmaker", "Kingmaker", "Versus", "Beat level %d"],
-	["seedlings", "Seedlings", "Versus", "Beat level %d"],
+	["flip_side", "Flip Side", "Versus", "Beat level %d", [1, 2]],
+	["four_fall", "Four Fall", "Versus", "Beat level %d", [1, 2]],
+	["fenced_in", "Fenced In", "Versus", "Beat level %d", [1, 2]],
+	["kingmaker", "Kingmaker", "Versus", "Beat level %d", [1, 2]],
+	["seedlings", "Seedlings", "Versus", "Beat level %d", [1, 2]],
 	["long_tail", "Long Tail", "Steer", "Best %d"],
+	["last_peg", "Last Peg", "Think", "Board %d"],
+	["patience", "Patience", "Cards", "Deal %d"],
+	["twenty_ones", "Twenty Ones", "Cards", "Best %d"],
+	["up_down", "Up Down", "Cards", "Best %d"],
+	["pocket_dice", "Pocket Dice", "Cards", "Best %d"],
+	["not_me", "Not Me", "Together", "Won %d", [1, 4]],
 ]
 
 
@@ -87,3 +98,8 @@ static func entry(id: String) -> Array:
 		if item[0] == id:
 			return item
 	return [id, id.capitalize(), "Steer", "Best %d"]
+
+
+## The fewest and most people who can play.
+static func players(item: Array) -> Array:
+	return item[4] if item.size() > 4 else [1, 1]

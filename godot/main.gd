@@ -65,7 +65,7 @@ func open_game(id: String) -> void:
 	_fit_window()
 	_game.exit_requested.connect(close_game)
 	add_child(_game)
-	_quality.set_playing(true)
+	_quality.set_playing(true, Registry.entry(id)[2] in Registry.CALM)
 	_lift_curtain()
 
 

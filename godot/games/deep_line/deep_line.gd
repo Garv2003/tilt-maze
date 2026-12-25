@@ -19,6 +19,7 @@ const CLIMB := 7.0
 const REST := 1.3  # seconds at the surface between casts
 const BITE := 0.24  # size of the hook on the way down
 const GRAB := 0.62  # and on the way up
+const CLOSE := 0.75  # slipping past a fish this near pays on the way down
 ## Half length and half height of a fish by weight, 1 to 5.
 const SIZES := [Vector2(0.4, 0.17), Vector2(0.52, 0.26), Vector2(0.66, 0.42), Vector2(0.98, 0.36), Vector2(1.25, 0.62)]
 
@@ -32,6 +33,7 @@ var score := 0
 var catch_points := 0
 var caught: Array[int] = []  # weights on the hook
 var deepest := 0.0
+var close := 0  # fish slipped past closely in this cast
 var fish: Array[Dictionary] = []  # {at, speed, weight}
 var over: bool:
 	get: return phase == OVER
@@ -76,6 +78,7 @@ func _throw() -> void:
 	caught.clear()
 	_pops.clear()
 	catch_points = 0
+	close = 0
 	deepest = 0.0
 	_next_row = FIRST_FISH
 	_look = -4.0
@@ -107,6 +110,7 @@ func _add_row() -> void:
 			"at": Vector2(from + i * (VIEW.x + 3.0) / 2.0, depth + i * 0.3),
 			"speed": speed,
 			"weight": weight if i == 0 else maxi(1, weight - 1),
+			"passed": false,
 		})
 	_next_row += lerpf(2.6, 2.1, hard) + rng.randf_range(0.0, 0.7)
 
@@ -141,6 +145,8 @@ func advance(delta: float, steer: float) -> void:
 	hook.x = clampf(hook.x + clampf(steer, -1, 1) * STEER * delta, EDGE, VIEW.x - EDGE)
 	if phase == SINK:
 		hook.y += sink_speed(hook.y) * delta
+		if int(hook.y / 10.0) > int(deepest / 10.0):
+			hud.play("tick", 1.0 + hook.y * 0.01)
 		deepest = hook.y
 		var bite := touched(BITE)
 		if bite >= 0:
@@ -148,6 +154,8 @@ func advance(delta: float, steer: float) -> void:
 			_turn_round()
 		elif hook.y >= ROPE:
 			_turn_round()
+		else:
+			_slip_past()
 	else:
 		hook.y -= CLIMB * delta
 		var bite := touched(GRAB)
@@ -160,6 +168,22 @@ func advance(delta: float, steer: float) -> void:
 	# Shows the way ahead: below the hook going down, above it going up.
 	var want := hook.y - VIEW.y * (0.3 if phase == SINK else 0.74)
 	_look = lerpf(_look, want, minf(1.0, delta * 5.0))
+
+
+## Pays for each fish the hook has just gone past with little room to spare.
+func _slip_past() -> void:
+	for item in fish:
+		if item.get("passed", true) or item.at.y > hook.y - 0.3:
+			continue
+		item.passed = true
+		var gap: float = absf(item.at.x - hook.x) - SIZES[item.weight - 1].x * 0.85 - BITE
+		if gap < CLOSE:
+			close += 1
+			var worth: int = points(item.weight, item.at.y) + close
+			catch_points += worth
+			_pops.append({"at": item.at, "text": "Close +%d" % worth, "age": 0.0})
+			hud.play("good", 1.0 + minf(close, 10) * 0.08)
+			hud.buzz(8)
 
 
 ## The first fish within reach of the hook, or -1. Fish count as a little
@@ -265,7 +289,7 @@ func _draw() -> void:
 
 	for pop in _pops:
 		var at: Vector2 = board.position + (pop.at - Vector2(0, _look + pop.age * 1.5)) * unit
-		draw_string(hud.title.get_theme_font("font"), at - Vector2(60, 0), pop.text, HORIZONTAL_ALIGNMENT_CENTER, 120, 40, Color(1, 1, 1, 1.0 - pop.age))
+		draw_string(hud.title.get_theme_font("font"), at - Vector2(130, 0), pop.text, HORIZONTAL_ALIGNMENT_CENTER, 260, 40, Color(1, 1, 1, 1.0 - pop.age))
 
 
 func _draw_water(board: Rect2, unit: float) -> void:

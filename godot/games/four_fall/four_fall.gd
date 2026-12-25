@@ -159,7 +159,7 @@ func draw_board() -> void:
 			var at := _middle(square)
 			var owner := 0 if (pos[0] >> square) & 1 else 1 if (pos[1] >> square) & 1 else -1
 			if owner < 0 or _lift.has(square):
-				draw_circle(at, radius * 0.9, Ui.DIM, false, 3.0, true)
+				Shapes.ring(self, at, radius * 0.94, 0.1, Ui.DIM)
 			if owner < 0:
 				continue
 			at.y -= maxf(0.0, _lift.get(square, 0.0)) * cell
@@ -190,9 +190,9 @@ func draw_board() -> void:
 
 func _faint(side: int, at: Vector2, radius: float) -> void:
 	if side == 0:
-		draw_circle(at, radius, Ui.ACCENT.darkened(0.6), true, -1.0, true)
+		Shapes.disc(self, at, radius, Ui.ACCENT.darkened(0.6))
 	else:
-		draw_circle(at, radius * 0.8, Ui.DIM, false, radius * 0.36, true)
+		Shapes.ring(self, at, radius * 0.98, 0.35, Ui.DIM)
 
 
 func _push_rect(column: int) -> Rect2:

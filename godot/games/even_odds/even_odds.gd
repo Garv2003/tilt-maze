@@ -5,6 +5,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Shapes := preload("res://shared/shapes.gd")
 const Hud := preload("res://shared/hud.gd")
 const Save := preload("res://shared/save.gd")
 const GridInput := preload("res://shared/grid_input.gd")
@@ -54,6 +55,7 @@ var _hint := _button("Hint", hint)
 
 
 func _ready() -> void:
+	Shapes.prepare(self)
 	hud.setup(self, "even_odds", "EVEN ODDS")
 	hud.next.connect(func() -> void: deal(level + 1))
 	hud.add_child(_undo)
@@ -359,9 +361,9 @@ func _draw() -> void:
 			radius *= 1.0 + sin(clampf(late / 0.3, 0.0, 1.0) * PI) * 0.3
 		var tone := Color.WHITE if given[i] else Ui.ACCENT
 		at += Vector2(side, side) / 2.0
-		draw_circle(at, radius, tone, true, -1.0, true)
+		Shapes.disc(self, at, radius, tone)
 		if cells[i] == 2:
-			draw_circle(at, radius * 0.62, Color(0.25, 0.25, 0.25) if given[i] else Color.BLACK, true, -1.0, true)
+			Shapes.disc(self, at, radius * 0.62, Color(0.25, 0.25, 0.25) if given[i] else Color.BLACK)
 	if done:
 		return
 	if _glow >= 0:

@@ -19,7 +19,7 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   then `refresh()`. Do nothing in `advance()` once the run is over.
 - End an endless run with `hud.finish(score)`, a level with
   `hud.cleared(level, headline, detail)` plus `hud.next`, a match with
-  `hud.finish_match(headline)`. Level games start at `Save.best(id) + 1`, use
+  `hud.finish_match(headline, detail, lost)`. Level games start at `Save.best(id) + 1`, use
   the level number as the seed, and must never run out of levels.
 - The saved best only goes up. If fewer is better, save level reached or points
   under par.
@@ -33,6 +33,13 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   `paint`, `lit`, `light_scene`, `block`, `ball`.
 - `tilt.gd` steering, `grid_input.gd` boards and swipes, `aim.gd` slingshot
   shots, `save.gd` best scores.
+- `shapes.gd`: discs, rings and rounded tiles that are cheap to draw in numbers.
+  Use it whenever a frame has more than about ten of them.
+- `seats.gd`: one to four people round one device, a corner and a button each,
+  with lobby, computer players, points and the end. `not_me` is the example.
+- `board_duel.gd` with `mind.gd`: turn-based boards for two, or one against the
+  computer. `four_fall` is the example.
+- `cards.gd`: decks and how cards are drawn. `patience` is the example.
 
 If the kit lacks something, keep a small private version in your own folder and
 say so in your report.
@@ -78,8 +85,12 @@ keep the action between the score at the top and the hint at the bottom.
 - No shadows, transparency layers, real-time lights beyond `light_scene`,
   shaders, or per-frame allocation of nodes and meshes. Reuse nodes and share
   materials and meshes. Under 150 visible mesh nodes; use MultiMesh above that.
-- 2D: under about 300 draw calls per frame. Do not redraw a still puzzle:
-  call `queue_redraw()` only when something changed or is moving.
+- 2D: under about 200 draw calls per frame. Do not redraw a still puzzle:
+  call `queue_redraw()` only when something changed or is moving. In Think,
+  Numbers, Versus, Cards and Remember the app then stops drawing altogether,
+  which saves the battery. In 3D, set a position only when it differs.
+- Smooth circles, style boxes with changing corners and `draw_string` are slow.
+  `tests/speed.gd` must show under 1 ms of drawing, 1.5 ms for a full board.
 - No search or level generation longer than about 30 ms on this PC in one frame.
   Slow generation is done ahead by a script and shipped as text in the folder.
 - Write plain circle and rectangle maths. Use engine physics only if the design
@@ -111,8 +122,28 @@ From `godot/`, with `G="$LOCALAPPDATA/Programs/Godot/4.8/Godot_v4.8-stable_win64
     timeout 60 "$G" --headless --path . -s tests/run.gd -- <id>
     timeout 100 "$G" --path . --position -4000,0 -s tests/shot.gd -- --out=<dir> <id>
 
+    timeout 100 "$G" --path . --position -4000,0 -s tests/speed.gd -- <id>
+    timeout 100 "$G" --headless --path . -s tests/fun.gd -- <id>
+
+Run one Godot process at a time: the PC has little memory. `fun.gd` needs
+`person` in the bot (see below) and lists the usual reasons a game is dull. Fix
+what it names, or say why it does not apply.
+
 The second plays the bot and saves one strip of pictures: start, 3 s, 10 s,
 25 s and the end. Look at it, and fix what is ugly, cramped or unclear.
+
+## Games for several people
+
+- Use `seats.gd` for people playing at once. One button each, nothing else.
+  Tell players apart by `Seats.mark()`, never by colour. The accent marks what
+  everyone wants, or whose turn it is.
+- Rounds of 20 to 90 s, a match under 5 minutes. Anyone knocked out waits 15 s
+  at most. Tapping fast must never win. Presses in one frame are a draw.
+- Give the computer players human faults: a reaction time of 0.25 to 0.5 s and
+  some wrong guesses, fewer as `seats.skill()` rises. With one person, that
+  person should win about 40 to 60 % of matches at first (chance is 25 %).
+- The tests play whole matches with one person and with four, and check that no
+  corner has an advantage and that a match always ends.
 
 ## Players of every age
 

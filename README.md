@@ -1,23 +1,20 @@
 # Monobox
 
-One offline app with a few small, polished games, 2D and 3D, in black and white.
-Built with Godot 4.8 for Android and iOS. Early in development.
+One offline app with many small games, 2D and 3D, for one person, two people or
+a whole table. Built with Godot 4.8 for Android, iOS, Windows, macOS and Linux.
+Early in development: it runs on Windows, and has not been tried on a phone yet.
 
-| Game | Kind | Goal |
-|---|---|---|
-| Tilt Maze | 2D, tilt puzzle | Roll to the ring without falling in a pit. 100 levels |
-| Block Drop | 3D, stacking | Tap to drop each block squarely on the tower |
-| Sinkhole | 2D, tilt arcade | Collect rings while the tiles you leave drop away |
-| Downdraft | 3D, steering | Fall down a shaft and steer through the gaps |
-| Overunder | 2D, one tap | Swap between the floor and the tops |
-| All White | 2D, logic | Flip tiles until the whole board is white |
+Games sit in coloured trays by what you do in them: steer, tap, aim, think,
+numbers, versus, cards, remember and together. The full list, with who can play
+each game, is [godot/games/registry.gd](godot/games/registry.gd).
 
-All six are early versions. Best scores are saved on the phone. Tilt Maze's level
-map, ghost and settings still have to move over from the original app.
+No ads, no accounts, no internet. Best scores stay on the device.
 
 ## What is in this repo
 
 - `godot/`: Monobox itself. See [godot/README.md](godot/README.md) to run and check it.
+- `docs/making-games.md`: how a game is built and what it must live up to.
+- `docs/game-designs.md` and `docs/game-designs-2.md`: designs for 200 games.
 - Everything else: the original Tilt Maze app in React Native, which Monobox
   replaces once it is proven on phones. See
   [docs/tilt-maze-react-native.md](docs/tilt-maze-react-native.md).

@@ -94,8 +94,10 @@ func _process(_delta: float) -> void:
 
 
 func refresh() -> void:
-	_input.rect = hud.fit(Vector2.ONE)
-	queue_redraw()
+	var room := hud.fit(Vector2.ONE)
+	if room != _input.rect or _input.show_cursor:
+		_input.rect = room
+		queue_redraw()
 
 
 func _draw() -> void:

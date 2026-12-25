@@ -5,7 +5,11 @@ var person: RefCounted
 
 
 func step(game: Node) -> void:
-	var to: Vector2 = game.floors[0].hole.get_center() - game.ball
+	var next: Dictionary = game.floors[0]
+	var aim: Vector2 = next.hole.get_center()
+	if next.gem != Vector2.INF:
+		aim = aim.lerp(next.gem, 0.6)
+	var to: Vector2 = aim - game.ball
 	var way: Vector2 = (to * (person.pace() / 8.0 if person else 1.5)).clampf(-1, 1)
 	game.advance(1.0 / 60, person.steer(way) if person else way)
 

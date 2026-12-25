@@ -232,9 +232,9 @@ func _draw_middle(side: int, aimed: bool) -> void:
 
 func _seed(at: Vector2, radius: float, owner: int) -> void:
 	if owner == 0:
-		draw_circle(at, radius, Ui.ACCENT)
+		Shapes.disc(self, at, radius, Ui.ACCENT)
 	else:
-		draw_circle(at, radius, Color.WHITE)
+		Shapes.disc(self, at, radius, Color.WHITE)
 
 
 ## Rows of seeds from the inner end, packed tighter when there are many.

@@ -2,6 +2,7 @@ extends RefCounted
 ## Handed to every games/<id>/test.gd as `t`.
 
 const Registry := preload("res://games/registry.gd")
+const Sheet := preload("res://shared/sheet.gd")
 const DT := 1.0 / 60
 
 var failed := 0
@@ -17,6 +18,7 @@ func check(ok: bool, what: String) -> void:
 
 ## A running game that only moves when the test calls it.
 func open(id: String, number := 1) -> Node:
+	Sheet.hurry = true
 	var game: Node = load(Registry.script_path(id)).new()
 	if "rng" in game:
 		game.rng.seed = number
