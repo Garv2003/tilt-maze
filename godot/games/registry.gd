@@ -48,6 +48,11 @@ const LIST := [
 	["black_ice", "Black Ice", "Think", "Level %d"],
 	["leakproof", "Leakproof", "Think", "Board %d"],
 	["shove", "Shove", "Think", "Level %d"],
+	["even_odds", "Even Odds", "Think", "Board %d"],
+	["hot_merge", "Hot Merge", "Numbers", "Best %d"],
+	["inkling", "Inkling", "Numbers", "Board %d"],
+	["island_hop", "Island Hop", "Numbers", "Map %d"],
+	["six_pack", "Six Pack", "Numbers", "Board %d"],
 	["long_tail", "Long Tail", "Steer", "Best %d"],
 ]
 
