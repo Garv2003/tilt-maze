@@ -1,0 +1,4 @@
+.godot/
+android/
+build/
+export_credentials.cfg
