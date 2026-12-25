@@ -5,6 +5,7 @@ signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
 const Tilt := preload("res://shared/tilt.gd")
+const Save := preload("res://shared/save.gd")
 const Level := preload("res://games/maze/level.gd")
 const Marble := preload("res://games/maze/physics.gd")
 
@@ -66,7 +67,7 @@ func _ready() -> void:
 	list.add_child(_again)
 	_next.pressed.connect(func() -> void: start_level((level_index + 1) % _levels.size()))
 	_again.pressed.connect(func() -> void: start_level(level_index))
-	start_level(level_index)
+	start_level(Save.best("maze") % _levels.size())
 
 
 func start_level(index: int) -> void:
@@ -124,6 +125,7 @@ func _play(dt: float) -> void:
 		Input.vibrate_handheld(60)
 	elif _level.won(marble.pos):
 		phase = Phase.WON
+		Save.submit("maze", level_index + 1)
 		_sounds.win.play()
 		_hud.message.text = "%.1fs   %s" % [_run, "*".repeat(stars(_run, _falls, _level.par))]
 		_sheet.show()

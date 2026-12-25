@@ -1,6 +1,9 @@
 extends RefCounted
 ## Black and white controls used by every screen.
 
+## The one colour, kept for the thing you control or chase.
+const ACCENT := Color("ff5a36")
+
 
 static func label(text: String, size: int, alpha := 1.0) -> Label:
 	var node := Label.new()
@@ -31,13 +34,19 @@ static func button(text: String) -> Button:
 	return node
 
 
-## Top bar shared by the games: back button on the left, frame rate on the right.
+## Shared by the games: back button, title, frame rate, a message line, and the
+## end of a run with its score and a tap to try again.
 class Hud extends CanvasLayer:
 	signal back
+	signal retry
+
+	## Ignores taps right after the end, so a late tap does not skip the score.
+	const RETRY_DELAY := 0.5
 
 	var title: Label
 	var message: Label
 	var _fps: Label
+	var _wait := -1.0
 
 	func _init() -> void:
 		var Kit := load("res://shared/ui.gd")
@@ -68,9 +77,26 @@ class Hud extends CanvasLayer:
 
 		message = Kit.label("", 40)
 		message.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
-		message.offset_top = -170
+		message.offset_top = -190
 		message.offset_bottom = -60
 		root.add_child(message)
 
-	func _process(_delta: float) -> void:
+	func finish(game: String, score: int) -> void:
+		var top: int = load("res://shared/save.gd").submit(game, score)
+		message.text = "SCORE %d   BEST %d\nTAP TO RETRY" % [score, top]
+		Input.vibrate_handheld(60)
+		_wait = RETRY_DELAY
+
+	func _input(event: InputEvent) -> void:
+		if _wait != 0.0 or not (event is InputEventScreenTouch and event.pressed):
+			return
+		if event.position.y < 160.0:
+			return  # leaves the BACK button alone
+		_wait = -1.0
+		get_viewport().set_input_as_handled()
+		retry.emit()
+
+	func _process(delta: float) -> void:
+		if _wait > 0.0:
+			_wait = maxf(0.0, _wait - delta)
 		_fps.text = "%d FPS" % Engine.get_frames_per_second()

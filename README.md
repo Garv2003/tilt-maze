@@ -3,10 +3,17 @@
 One offline app with a few small, polished games, 2D and 3D, in black and white.
 Built with Godot 4.8 for Android and iOS. Early in development.
 
-| Game | Kind | State |
+| Game | Kind | Goal |
 |---|---|---|
-| Tilt Maze | 2D, tilt | All 100 levels playable; level map, saves, ghost and settings still to move over |
-| Block Drop | 3D, one tap | Rough version |
+| Tilt Maze | 2D, tilt puzzle | Roll to the ring without falling in a pit. 100 levels |
+| Block Drop | 3D, stacking | Tap to drop each block squarely on the tower |
+| Sinkhole | 2D, tilt arcade | Collect rings while the tiles you leave drop away |
+| Downdraft | 3D, steering | Fall down a shaft and steer through the gaps |
+| Overunder | 2D, one tap | Swap between the floor and the tops |
+| All White | 2D, logic | Flip tiles until the whole board is white |
+
+All six are early versions. Best scores are saved on the phone. Tilt Maze's level
+map, ghost and settings still have to move over from the original app.
 
 ## What is in this repo
 

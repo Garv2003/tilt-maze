@@ -4,21 +4,39 @@ extends Node
 
 const Ui := preload("res://shared/ui.gd")
 
+const Save := preload("res://shared/save.gd")
+
+## `id` is the name scores are saved under; `best` is how the score reads.
 const GAMES := [
 	{
-		"title": "TILT MAZE",
-		"note": "2D  /  LEAN THE PHONE",
+		"id": "maze", "title": "TILT MAZE", "note": "2D / TILT PUZZLE", "best": "LEVEL %d",
 		"script": preload("res://games/maze/maze.gd"),
 	},
 	{
-		"title": "BLOCK DROP",
-		"note": "3D  /  TAP TO DROP",
+		"id": "stack", "title": "BLOCK DROP", "note": "3D / STACKING", "best": "BEST %d",
 		"script": preload("res://games/stack/stack.gd"),
+	},
+	{
+		"id": "sinkhole", "title": "SINKHOLE", "note": "2D / TILT ARCADE", "best": "BEST %d",
+		"script": preload("res://games/sinkhole/sinkhole.gd"),
+	},
+	{
+		"id": "downdraft", "title": "DOWNDRAFT", "note": "3D / STEERING", "best": "BEST %d",
+		"script": preload("res://games/downdraft/downdraft.gd"),
+	},
+	{
+		"id": "overunder", "title": "OVERUNDER", "note": "2D / ONE TAP", "best": "BEST %d",
+		"script": preload("res://games/overunder/overunder.gd"),
+	},
+	{
+		"id": "all_white", "title": "ALL WHITE", "note": "2D / LOGIC", "best": "BOARD %d",
+		"script": preload("res://games/all_white/all_white.gd"),
 	},
 ]
 
 var _menu: CanvasLayer
 var _game: Node
+var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
@@ -39,11 +57,26 @@ func _ready() -> void:
 	gap.custom_minimum_size.y = 60
 	list.add_child(gap)
 
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 24)
+	grid.add_theme_constant_override("v_separation", 24)
+	list.add_child(grid)
 	for i in GAMES.size():
-		var button := Ui.button(GAMES[i].title)
+		var button := Ui.button("")
+		button.custom_minimum_size = Vector2(312, 200)
+		button.add_theme_font_size_override("font_size", 28)
 		button.pressed.connect(open_game.bind(i))
-		list.add_child(button)
-		list.add_child(Ui.label(GAMES[i].note, 22, 0.55))
+		grid.add_child(button)
+		_buttons.append(button)
+	_show_scores()
+
+
+func _show_scores() -> void:
+	for i in GAMES.size():
+		var top := Save.best(GAMES[i].id)
+		var line: String = GAMES[i].best % top if top > 0 else "NEW"
+		_buttons[i].text = "%s\n%s\n%s" % [GAMES[i].title, GAMES[i].note, line]
 
 
 func open_game(index: int) -> void:
@@ -60,6 +93,7 @@ func close_game() -> void:
 		return
 	_game.queue_free()
 	_game = null
+	_show_scores()
 	_menu.show()
 
 

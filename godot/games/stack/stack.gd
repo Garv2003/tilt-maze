@@ -35,7 +35,9 @@ static func landed(block: Rect2, under: Rect2) -> Rect2:
 
 func _ready() -> void:
 	_hud.back.connect(func() -> void: exit_requested.emit())
+	_hud.retry.connect(restart)
 	add_child(_hud)
+	_hud.title.text = "BLOCK DROP"
 
 	var world := WorldEnvironment.new()
 	world.environment = Environment.new()
@@ -95,7 +97,6 @@ func _slide() -> void:
 
 func drop() -> void:
 	if over:
-		restart()
 		return
 	var centre := Vector2(_block.position.x, _block.position.z)
 	var block := Rect2(centre - _under.size / 2, _under.size)
@@ -104,8 +105,7 @@ func drop() -> void:
 		over = true
 		_cuts.append(_block)
 		_block = null
-		_hud.message.text = "MISSED   TAP TO RETRY"
-		Input.vibrate_handheld(60)
+		_hud.finish("stack", score)
 		return
 
 	var level := score + 1
