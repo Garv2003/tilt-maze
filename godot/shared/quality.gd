@@ -31,6 +31,8 @@ func _ready() -> void:
 func set_playing(on: bool, calm := false) -> void:
 	_playing = on
 	OS.low_processor_usage_mode = calm or not on
+	# The usual rest after each picture is 7 ms, nearly half of one at 60 a second.
+	OS.low_processor_usage_mode_sleep_usec = 1500 if on else 6900
 	if OS.has_feature("mobile"):
 		DisplayServer.screen_set_keep_on(on)
 	var rate := DisplayServer.screen_get_refresh_rate()

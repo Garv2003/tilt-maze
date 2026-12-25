@@ -15,10 +15,13 @@ const GROUPS := {
 	"Cards": [Color("f2eee4"), 5],
 	"Remember": [Color("c7e86b"), 1],
 	"Together": [Color("ff6f7d"), 3],
+	"Party": [Color("f07bf0"), -2],
 }
 
 ## Categories whose games wait for the player.
-const CALM := ["Think", "Numbers", "Versus", "Cards", "Remember"]
+const CALM := ["Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
+## Games in those categories that never stand still, so they always run at full rate.
+const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -118,3 +121,8 @@ static func entry(id: String) -> Array:
 ## The fewest and most people who can play.
 static func players(item: Array) -> Array:
 	return item[4] if item.size() > 4 else [1, 1]
+
+
+## Whether a game stands still until somebody does something.
+static func calm(id: String) -> bool:
+	return entry(id)[2] in CALM and id not in LIVE

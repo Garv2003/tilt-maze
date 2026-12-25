@@ -26,6 +26,8 @@ func run(t: RefCounted) -> void:
 	for entry in Registry.LIST:
 		t.check(not seen.has(entry[0]), "%s is listed once" % entry[0])
 		seen[entry[0]] = true
+		if entry[0] in Registry.LIVE:
+			t.check(entry[2] in Registry.CALM, "%s needs its place in LIVE" % entry[0])
 		t.check(Registry.GROUPS.has(entry[2]), "%s has a known category" % entry[0])
 		t.check(entry[1].length() <= 12, "%s fits its card" % entry[1])
 		t.check(ResourceLoader.exists(Registry.script_path(entry[0])), "%s has a script" % entry[0])
