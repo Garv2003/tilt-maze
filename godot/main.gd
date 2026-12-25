@@ -1,89 +1,52 @@
 extends Node
-## Home screen: lists the games, opens one, and comes back to the list.
-## A game is any node with an `exit_requested` signal.
+## Shows the menu, opens one game at a time, and keeps the window sensible on
+## phones, tablets and desktops.
 
-const Ui := preload("res://shared/ui.gd")
+const Menu := preload("res://menu.gd")
+const Registry := preload("res://games/registry.gd")
 
-const Save := preload("res://shared/save.gd")
+const BASE := Vector2i(720, 1280)
+const WIDE := Vector2i(960, 1280)  # play area used in landscape windows
 
-## `id` is the name scores are saved under; `best` is how the score reads.
-const GAMES := [
-	{
-		"id": "maze", "title": "TILT MAZE", "note": "2D / TILT PUZZLE", "best": "LEVEL %d",
-		"script": preload("res://games/maze/maze.gd"),
-	},
-	{
-		"id": "stack", "title": "BLOCK DROP", "note": "3D / STACKING", "best": "BEST %d",
-		"script": preload("res://games/stack/stack.gd"),
-	},
-	{
-		"id": "sinkhole", "title": "SINKHOLE", "note": "2D / TILT ARCADE", "best": "BEST %d",
-		"script": preload("res://games/sinkhole/sinkhole.gd"),
-	},
-	{
-		"id": "downdraft", "title": "DOWNDRAFT", "note": "3D / STEERING", "best": "BEST %d",
-		"script": preload("res://games/downdraft/downdraft.gd"),
-	},
-	{
-		"id": "overunder", "title": "OVERUNDER", "note": "2D / ONE TAP", "best": "BEST %d",
-		"script": preload("res://games/overunder/overunder.gd"),
-	},
-	{
-		"id": "all_white", "title": "ALL WHITE", "note": "2D / LOGIC", "best": "BOARD %d",
-		"script": preload("res://games/all_white/all_white.gd"),
-	},
-]
-
-var _menu: CanvasLayer
+var _menu := Menu.new()
 var _game: Node
-var _buttons: Array[Button] = []
 
 
 func _ready() -> void:
-	_menu = CanvasLayer.new()
+	_add_keys()
+	get_tree().root.size_changed.connect(_fit_window)
+	_fit_window()
+	_menu.chosen.connect(open_game)
 	add_child(_menu)
 
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_menu.add_child(centre)
 
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 28)
-	centre.add_child(list)
-
-	list.add_child(Ui.label("MONOBOX", 84))
-	list.add_child(Ui.label("A BOX OF SMALL GAMES", 24, 0.55))
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 60
-	list.add_child(gap)
-
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 24)
-	grid.add_theme_constant_override("v_separation", 24)
-	list.add_child(grid)
-	for i in GAMES.size():
-		var button := Ui.button("")
-		button.custom_minimum_size = Vector2(312, 200)
-		button.add_theme_font_size_override("font_size", 28)
-		button.pressed.connect(open_game.bind(i))
-		grid.add_child(button)
-		_buttons.append(button)
-	_show_scores()
+## WASD works wherever the arrow keys do.
+func _add_keys() -> void:
+	for pair in [["ui_left", KEY_A], ["ui_right", KEY_D], ["ui_up", KEY_W], ["ui_down", KEY_S]]:
+		var key := InputEventKey.new()
+		key.physical_keycode = pair[1]
+		InputMap.action_add_event(pair[0], key)
 
 
-func _show_scores() -> void:
-	for i in GAMES.size():
-		var top := Save.best(GAMES[i].id)
-		var line: String = GAMES[i].best % top if top > 0 else "NEW"
-		_buttons[i].text = "%s\n%s\n%s" % [GAMES[i].title, GAMES[i].note, line]
+## Tall screens are filled. In a wide window a game keeps a centred portrait
+## board with black sides, while the menu uses the full width.
+func _fit_window() -> void:
+	var root := get_tree().root
+	var wide := root.size.x > root.size.y * 0.8
+	root.content_scale_size = WIDE if wide else BASE
+	root.content_scale_aspect = (
+		Window.CONTENT_SCALE_ASPECT_KEEP if wide and _game != null
+		else Window.CONTENT_SCALE_ASPECT_EXPAND
+	)
 
 
-func open_game(index: int) -> void:
+func open_game(id: String) -> void:
 	if _game != null:
 		return
 	_menu.hide()
-	_game = GAMES[index].script.new()
+	_menu.process_mode = Node.PROCESS_MODE_DISABLED
+	_game = load(Registry.script_path(id)).new()
+	_fit_window()
 	_game.exit_requested.connect(close_game)
 	add_child(_game)
 
@@ -91,15 +54,27 @@ func open_game(index: int) -> void:
 func close_game() -> void:
 	if _game == null:
 		return
+	get_tree().paused = false
 	_game.queue_free()
 	_game = null
-	_show_scores()
+	_fit_window()
+	_menu.process_mode = Node.PROCESS_MODE_INHERIT
+	_menu.refresh()
 	_menu.show()
+
+
+func _back() -> void:
+	if _game != null:
+		_game.hud.go_back()
+	elif not _menu.close_settings():
+		get_tree().quit()
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _game != null:
-			close_game()
-		else:
-			get_tree().quit()
+		_back()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _game == null and event.is_action_pressed("ui_cancel"):
+		_menu.close_settings()

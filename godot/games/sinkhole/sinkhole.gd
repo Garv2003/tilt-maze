@@ -5,6 +5,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
 const Tilt := preload("res://shared/tilt.gd")
 const Marble := preload("res://games/maze/physics.gd")
 
@@ -34,16 +35,13 @@ var _walls: Array[Rect2] = [
 ]
 var _tilt := Tilt.new()
 var _smooth := Vector2.ZERO
-var _hud := Ui.Hud.new()
+var hud := Hud.new()
 var _box := StyleBoxFlat.new()
 
 
 func _ready() -> void:
 	add_child(_tilt)
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	_hud.retry.connect(restart)
-	add_child(_hud)
-	_hud.title.text = "SINKHOLE"
+	hud.setup(self, "sinkhole", "SINKHOLE", "ROLL TO THE RING")
 	restart()
 
 
@@ -59,7 +57,7 @@ func restart() -> void:
 	_since_ring = 0.0
 	_smooth = Vector2.ZERO
 	_tilt.calibrate()
-	_hud.message.text = "ROLL TO THE RING"
+	hud.score(0)
 	_place_ring()
 
 
@@ -102,7 +100,8 @@ func advance(delta: float, tilt: Vector2) -> void:
 	var off := (marble.pos - Vector2(tile) - Vector2(0.5, 0.5)).abs()
 	if is_hole(tile) and maxf(off.x, off.y) < 0.36:
 		over = true
-		_hud.finish("sinkhole", score)
+		hud.shake(12)
+		hud.finish(score)
 		return
 
 	if marble.pos.distance_to(Vector2(ring) + Vector2(0.5, 0.5)) < PICKUP:
@@ -110,8 +109,11 @@ func advance(delta: float, tilt: Vector2) -> void:
 		score += chain
 		rings += 1
 		_since_ring = 0.0
-		_hud.message.text = "%d   x%d" % [score, chain]
-		Input.vibrate_handheld(12)
+		hud.score(score)
+		hud.show_hint("CHAIN x%d" % chain, 1.2)
+		hud.play("good", 1.0 + chain * 0.12)
+		hud.burst(to_screen(Vector2(ring) + Vector2(0.5, 0.5)))
+		hud.buzz()
 		_place_ring()
 
 
@@ -119,13 +121,21 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 0.033)
 	_smooth += (_tilt.value - _smooth) * minf(1.0, dt * 12.0)
 	advance(dt, _smooth)
+	refresh()
+
+
+func refresh() -> void:
 	queue_redraw()
 
 
+func to_screen(at: Vector2) -> Vector2:
+	var board := hud.fit(Vector2(SIZE))
+	return board.position + at * board.size.x / SIZE.x
+
+
 func _draw() -> void:
-	var view := get_viewport_rect().size
-	var cell := minf((view.x - 60.0) / SIZE.x, (view.y - 420.0) / SIZE.y)
-	var origin := (view - Vector2(SIZE) * cell) / 2.0
+	var origin := to_screen(Vector2.ZERO)
+	var cell := to_screen(Vector2.RIGHT).x - origin.x
 	_box.bg_color = Color.WHITE
 	for y in SIZE.y:
 		for x in SIZE.x:

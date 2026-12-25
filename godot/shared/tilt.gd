@@ -1,5 +1,5 @@
 extends Node
-## Tilt input as a -1..1 vector (x right, y down), from the gravity sensor, a
+## Steering as a -1..1 vector (x right, y down), from the gravity sensor, a
 ## drag, or the arrow keys.
 ##
 ## Tilt is the angle between the current down direction and the one stored by
@@ -7,6 +7,8 @@ extends Node
 ## Measuring from the held pose keeps both axes equally sensitive whether the
 ## phone is flat, upright, overhead or on its side. Two separate pitch and roll
 ## angles do not: sideways lean is exaggerated as the phone nears upright.
+
+const Settings := preload("res://shared/settings.gd")
 
 const DRAG_RANGE := 140.0
 const LIVE_THRESHOLD := 0.05
@@ -39,7 +41,7 @@ static func lean(rest: Vector3, now: Vector3) -> Vector2:
 
 
 func has_sensor() -> bool:
-	return Input.get_gravity().length() > LIVE_THRESHOLD
+	return Settings.use_tilt and Input.get_gravity().length() > LIVE_THRESHOLD
 
 
 ## Makes the way the phone is held right now count as level.
@@ -48,11 +50,19 @@ func calibrate() -> void:
 		_rest = Input.get_gravity()
 
 
+## The phone is rarely held the same way after a pause.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_UNPAUSED:
+		calibrate()
+
+
 func _process(_delta: float) -> void:
-	if has_sensor():
+	# A finger or the keys win over the sensor, so every steering game can also be
+	# played lying down.
+	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+	if has_sensor() and _finger == -1 and keys == Vector2.ZERO:
 		value = (lean(_rest, Input.get_gravity()) / full_tilt).clampf(-1, 1)
 		return
-	var keys := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
 	value = keys if keys != Vector2.ZERO else _drag
 
 

@@ -4,6 +4,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
 const Tilt := preload("res://shared/tilt.gd")
 const Save := preload("res://shared/save.gd")
 const Level := preload("res://games/maze/level.gd")
@@ -27,54 +28,29 @@ var _levels := Level.load_all()
 var _level: Level
 var _tilt := Tilt.new()
 var _smooth := Vector2.ZERO
-var _hud := Ui.Hud.new()
-var _next := Ui.button("NEXT LEVEL")
-var _again := Ui.button("PLAY AGAIN")
-var _sheet := CanvasLayer.new()
+var hud := Hud.new()
 var _timer := 0.0
 var _run := 0.0
 var _falls := 0
 var _last_hit := -1.0
-var _sounds := {}
 var _box := StyleBoxFlat.new()
 
 
 func _ready() -> void:
 	add_child(_tilt)
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	add_child(_hud)
-	for cue in ["win", "fall"]:
-		var player := AudioStreamPlayer.new()
-		player.stream = load("res://assets/sounds/%s.wav" % cue)
-		add_child(player)
-		_sounds[cue] = player
-
-	var shade := ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.85)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_sheet.add_child(shade)
-	_hud.layer = 2  # keeps BACK and the result above the shade
-
-	var centre := CenterContainer.new()
-	centre.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 20)
-	centre.add_child(list)
-	_sheet.add_child(centre)
-	add_child(_sheet)
-	list.add_child(_next)
-	list.add_child(_again)
-	_next.pressed.connect(func() -> void: start_level((level_index + 1) % _levels.size()))
-	_again.pressed.connect(func() -> void: start_level(level_index))
+	hud.setup(self, "maze", "TILT MAZE", "ROLL TO THE RING, AVOID THE PITS")
+	hud.next.connect(func() -> void: start_level((level_index + 1) % _levels.size()))
 	start_level(Save.best("maze") % _levels.size())
+
+
+func restart() -> void:
+	start_level(level_index)
 
 
 func start_level(index: int) -> void:
 	level_index = index
 	_level = Level.new(_levels[index])
-	_hud.title.text = _level.name.to_upper()
-	_sheet.hide()
+	hud.title.text = "%d  %s" % [index + 1, _level.name.to_upper()]
 	_run = 0.0
 	_falls = 0
 	_last_hit = -1.0
@@ -89,46 +65,53 @@ func _place_marble() -> void:
 
 
 func _process(delta: float) -> void:
-	var dt := minf(delta, 0.033)
-	_smooth += (_tilt.value - _smooth) * minf(1.0, dt * 12.0)
+	advance(minf(delta, 0.033), _tilt.value)
+	refresh()
+
+
+func refresh() -> void:
+	queue_redraw()
+
+
+func advance(delta: float, tilt: Vector2) -> void:
+	_smooth += (tilt - _smooth) * minf(1.0, delta * 12.0)
 	match phase:
 		Phase.COUNTDOWN:
 			_timer -= delta
-			_hud.message.text = str(ceili(_timer / COUNTDOWN * 3.0))
+			hud.message.text = str(ceili(_timer / COUNTDOWN * 3.0))
 			if _timer <= 0.0:
 				_tilt.calibrate()
 				_smooth = Vector2.ZERO
 				phase = Phase.PLAYING
 		Phase.PLAYING:
 			_run += delta
-			_play(dt)
+			_play(delta)
 		Phase.DEAD:
 			_run += delta
 			_timer -= delta
 			if _timer <= 0.0:
 				_place_marble()
 				phase = Phase.PLAYING
-	queue_redraw()
 
 
 func _play(dt: float) -> void:
-	_hud.message.text = "%.1f" % _run
+	hud.message.text = "%.1f" % _run
 	var knock := marble.step_frame(_level.walls, _smooth, dt)
 	if knock > WALL_HIT_FELT and _run - _last_hit > WALL_HIT_GAP:
 		_last_hit = _run
-		Input.vibrate_handheld(12)
+		hud.play("hit", 1.4)
+		hud.buzz()
 	if _level.fell(marble.pos):
 		_falls += 1
 		_timer = DEATH_PAUSE
 		phase = Phase.DEAD
-		_sounds.fall.play()
-		Input.vibrate_handheld(60)
+		hud.play("bad")
+		hud.shake(10)
+		hud.buzz(60)
 	elif _level.won(marble.pos):
 		phase = Phase.WON
-		Save.submit("maze", level_index + 1)
-		_sounds.win.play()
-		_hud.message.text = "%.1fs   %s" % [_run, "*".repeat(stars(_run, _falls, _level.par))]
-		_sheet.show()
+		var earned := stars(_run, _falls, _level.par)
+		hud.cleared(level_index + 1, ["", "CLEARED", "GREAT", "PERFECT"][earned], "%.1f SECONDS   %d OF 3 STARS" % [_run, earned])
 
 
 ## Three stars: inside par with no falls. Two: within half as long again.
@@ -140,10 +123,10 @@ static func stars(seconds: float, falls: int, par: float) -> int:
 
 func _draw() -> void:
 	# The outer ring of cells is the frame, so only the inside is drawn.
-	var view := get_viewport_rect().size
 	var inner := Vector2(_level.size - Vector2i(2, 2))
-	var cell := minf((view.x - 90.0) / inner.x, (view.y - 420.0) / inner.y)
-	var origin := (view - inner * cell) / 2.0 - Vector2(cell, cell)
+	var board := hud.fit(inner).grow(-FRAME - 6.0)
+	var cell := minf(board.size.x / inner.x, board.size.y / inner.y)
+	var origin := board.get_center() - inner * cell / 2.0 - Vector2(cell, cell)
 	var area := Rect2(origin + Vector2(cell, cell), inner * cell)
 	var lift := -Vector2(_smooth.x * LEAN, REST + _smooth.y * LEAN) * cell
 	var sink := -lift * 0.4

@@ -5,6 +5,7 @@ extends Node3D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
 const Tilt := preload("res://shared/tilt.gd")
 
 const HALF := 3.5  # half the width of the shaft
@@ -24,17 +25,14 @@ var floors: Array[Dictionary] = []  # {depth, hole, node, paint}
 var _made := 0
 var _tilt := Tilt.new()
 var _smooth := Vector2.ZERO
-var _hud := Ui.Hud.new()
+var hud := Hud.new()
 var _ball := MeshInstance3D.new()
 var _mark := MeshInstance3D.new()
 
 
 func _ready() -> void:
 	add_child(_tilt)
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	_hud.retry.connect(restart)
-	add_child(_hud)
-	_hud.title.text = "DOWNDRAFT"
+	hud.setup(self, "downdraft", "DOWNDRAFT", "STEER THROUGH THE GAPS")
 
 	var camera := Camera3D.new()
 	camera.keep_aspect = Camera3D.KEEP_WIDTH
@@ -46,21 +44,14 @@ func _ready() -> void:
 	_ball.mesh = SphereMesh.new()
 	_ball.mesh.radius = RADIUS
 	_ball.mesh.height = RADIUS * 2.0
-	_ball.material_override = _paint(Ui.ACCENT)
+	_ball.material_override = Ui.paint(Ui.ACCENT)
 	add_child(_ball)
 	_mark.mesh = TorusMesh.new()
 	_mark.mesh.inner_radius = RADIUS * 0.8
 	_mark.mesh.outer_radius = RADIUS * 1.1
-	_mark.material_override = _paint(Ui.ACCENT)
+	_mark.material_override = Ui.paint(Ui.ACCENT)
 	add_child(_mark)
 	restart()
-
-
-func _paint(color: Color) -> StandardMaterial3D:
-	var paint := StandardMaterial3D.new()
-	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	paint.albedo_color = color
-	return paint
 
 
 func restart() -> void:
@@ -75,8 +66,8 @@ func restart() -> void:
 	_tilt.calibrate()
 	for i in FLOORS:
 		_add_floor((i + 1.5) * SPACING)
-	_hud.message.text = "STEER THROUGH THE GAPS"
-	_show()
+	hud.score(0)
+	refresh()
 
 
 static func speed_at(passed: int) -> float:
@@ -98,7 +89,7 @@ func _add_floor(depth: float) -> void:
 		clampf(last.y + rng.randf_range(-reach, reach), -edge, edge)
 	)
 	var hole := Rect2(centre - Vector2(gap, gap) / 2.0, Vector2(gap, gap))
-	var paint := _paint(Color.WHITE)
+	var paint := Ui.paint(Color.WHITE)
 	var node := Node3D.new()
 	add_child(node)
 	var wide := HALF * 2.0
@@ -131,13 +122,15 @@ func advance(delta: float, tilt: Vector2) -> void:
 		# A little of the ball may overlap the rim.
 		if not floors[0].hole.grow(-RADIUS * 0.5).has_point(ball):
 			over = true
-			_hud.finish("downdraft", score)
+			hud.shake(16)
+			hud.finish(score)
 			return
 		floors[0].node.queue_free()
 		floors.pop_front()
 		score += 1
-		_hud.message.text = str(score)
-		Input.vibrate_handheld(12)
+		hud.score(score)
+		hud.play("whoosh", 1.0 + minf(score * 0.01, 0.6))
+		hud.buzz()
 		_add_floor(floors[-1].depth + SPACING)
 
 
@@ -145,11 +138,11 @@ func _process(delta: float) -> void:
 	var dt := minf(delta, 0.033)
 	_smooth += (_tilt.value - _smooth) * minf(1.0, dt * 14.0)
 	advance(dt, _smooth)
-	_show()
+	refresh()
 
 
 ## Floors fade with depth, which is what makes the shaft read as deep.
-func _show() -> void:
+func refresh() -> void:
 	_ball.position = Vector3(ball.x, 0.0, ball.y)
 	_mark.position = Vector3(ball.x, 0.1 - floors[0].depth, ball.y)
 	for item in floors:

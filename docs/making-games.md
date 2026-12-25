@@ -1,0 +1,102 @@
+# Making a game for Monobox
+
+A game is one folder, `godot/games/<id>/`, holding `<id>.gd` and `test.gd`.
+Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
+(level puzzle). Read those and `shared/hud.gd` first.
+
+## The script
+
+- `extends Node2D` or `Node3D`, with `signal exit_requested`, no `class_name`.
+- `var hud := Hud.new()`; in `_ready()` call
+  `hud.setup(self, "<id>", "TITLE", "HINT OF AT MOST 8 WORDS")`.
+- `var rng := RandomNumberGenerator.new()` for all chance, so tests can seed it.
+  Never call `randomize()`: a new generator already has a random seed.
+- `restart()` starts a fresh run at once: no countdown, no leftovers.
+- `advance(delta, ...)` holds ALL rules and movement and nothing about drawing.
+  Pass input in as arguments, or give moves their own methods such as `tap()`.
+- `refresh()` updates what is seen (`queue_redraw()`, node positions).
+- `_process(delta)` reads input, calls `advance(minf(delta, 0.033), ...)` and
+  then `refresh()`. Do nothing in `advance()` once the run is over.
+- End an endless run with `hud.finish(score)`, a level with
+  `hud.cleared(level, headline, detail)` plus `hud.next`, a match with
+  `hud.finish_match(headline)`. Level games start at `Save.best(id) + 1`, use
+  the level number as the seed, and must never run out of levels.
+- The saved best only goes up. If fewer is better, save level reached or points
+  under par.
+
+## The shared kit (do not edit it, and do not copy it)
+
+- `hud`: `score()`, `message`, `show_hint()`, `play(cue, pitch)` with cues tap,
+  tick, good, great, hit, bad, win, whoosh; `buzz()`, `burst(screen_point)`,
+  `shake()`, `area()`, `fit(proportions)`.
+- `ui.gd`: `ACCENT`, `DIM`, `label`, `button`, `is_tap(event)`, and for 3D
+  `paint`, `lit`, `light_scene`, `block`, `ball`.
+- `tilt.gd` steering, `grid_input.gd` boards and swipes, `aim.gd` slingshot
+  shots, `save.gd` best scores.
+
+If the kit lacks something, keep a small private version in your own folder and
+say so in your report.
+
+## Look
+
+Black background, white shapes, `Ui.DIM` for quiet things. Orange (`Ui.ACCENT`)
+only for what the player controls or chases, and it must differ in shape too.
+No image, font or sound files. Default font, capitals, few words. No emoji or
+unusual symbols: the font may lack them. Text at least 24 px, touch targets at
+least 88 px where the board allows it.
+
+2D: draw inside `hud.area()` or `hud.fit()`, worked out again every frame. The
+canvas is 720 to 960 wide and 1280 to 1600 high. 3D: `KEEP_WIDTH` camera, and
+keep the action between the score at the top and the hint at the bottom.
+
+## Feel
+
+1. The first 20 seconds, or the first 3 levels, are easy for a newcomer.
+2. Forgive: hazards slightly smaller than drawn, pickups slightly larger, a tap
+   up to 0.1 s early or late still counts.
+3. Every action gets a sound and a small response; big effects are for big
+   moments. Raise the pitch along a streak.
+4. There is a safe way and a greedier way worth more.
+5. Random runs are made of pieces that can always be passed.
+6. Difficulty rises from the run or the level, never from slow controls.
+
+## Speed: it must run on a cheap phone
+
+- No shadows, transparency layers, real-time lights beyond `light_scene`,
+  shaders, or per-frame allocation of nodes and meshes. Reuse nodes and share
+  materials and meshes. Under 150 visible mesh nodes; use MultiMesh above that.
+- 2D: under about 300 draw calls per frame. Do not redraw a still puzzle:
+  call `queue_redraw()` only when something changed or is moving.
+- No search or level generation longer than about 30 ms on this PC in one frame.
+  Slow generation is done ahead by a script and shipped as text in the folder.
+- Write plain circle and rectangle maths. Use engine physics only if the design
+  truly needs it.
+
+## Input
+
+Everything must work with touch, mouse, and keyboard (arrows or WASD, Space).
+Handle presses in `_unhandled_input`, never `_input`. Escape and P are taken.
+
+## test.gd
+
+`extends RefCounted` with two functions:
+
+- `step(game)`: one 1/60 s frame of a competent bot. It calls `advance()` and
+  the same public moves a player has. The picture tool uses it too.
+- `run(t)`: the checks. Use `t.check(ok, what)`, `t.open(id, seed)`,
+  `t.play(id, seed, seconds)` and `t.DT`. Free every game you open.
+
+Check that the bot does well on many seeds, that a careless player loses, that
+every level tried can be solved, and the rules that are easy to get wrong. The
+whole file should take under 5 seconds. A failing check means fix the game, not
+loosen the check.
+
+## Commands
+
+From `godot/`, with `G="$LOCALAPPDATA/Programs/Godot/4.8/Godot_v4.8-stable_win64_console.exe"`:
+
+    timeout 60 "$G" --headless --path . -s tests/run.gd -- <id>
+    timeout 100 "$G" --path . --position -4000,0 -s tests/shot.gd -- --out=<dir> <id>
+
+The second plays the bot and saves one strip of pictures: start, 3 s, 10 s,
+25 s and the end. Look at it, and fix what is ugly, cramped or unclear.

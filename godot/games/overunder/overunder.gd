@@ -5,6 +5,7 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
 
 enum Kind { BOTH, LOW, HIGH }
 
@@ -24,14 +25,11 @@ var bonus := 0
 var over := false
 
 var _height := 0.0
-var _hud := Ui.Hud.new()
+var hud := Hud.new()
 
 
 func _ready() -> void:
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	_hud.retry.connect(restart)
-	add_child(_hud)
-	_hud.title.text = "OVERUNDER"
+	hud.setup(self, "overunder", "OVERUNDER", "TAP TO SWAP")
 	restart()
 
 
@@ -43,7 +41,7 @@ func restart() -> void:
 	_height = 0.0
 	track = [{"kind": Kind.LOW, "from": -10.0, "to": 6.0, "pit": false}]
 	_extend()
-	_hud.message.text = "TAP TO SWAP"
+	hud.score(0)
 
 
 func score() -> int:
@@ -85,7 +83,11 @@ func tap() -> void:
 	var part := current()
 	if part.kind == Kind.BOTH and part.to - x < LATE * speed_at(x):
 		bonus += LATE_BONUS
-		Input.vibrate_handheld(12)
+		hud.show_hint("CLOSE CALL +%d" % LATE_BONUS, 1.2)
+		hud.play("great")
+		hud.buzz()
+	else:
+		hud.play("tap", 1.2 if not high else 1.0)
 	high = not high
 
 
@@ -97,20 +99,24 @@ func advance(delta: float) -> void:
 	var kind: Kind = current().kind
 	if (kind == Kind.LOW and high) or (kind == Kind.HIGH and not high):
 		over = true
-		_hud.finish("overunder", score())
+		hud.shake(14)
+		hud.finish(score())
 		return
-	if x > 6.0:
-		_hud.message.text = str(score())
+	hud.message.text = str(score())
 
 
 func _process(delta: float) -> void:
 	advance(minf(delta, 0.033))
 	_height = move_toward(_height, TOP if high else 0.0, delta * 16.0)
+	refresh()
+
+
+func refresh() -> void:
 	queue_redraw()
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed:
+	if Ui.is_tap(event):
 		tap()
 
 

@@ -5,9 +5,9 @@ extends Node2D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
+const GridInput := preload("res://shared/grid_input.gd")
 const Save := preload("res://shared/save.gd")
-
-const NEXT_DELAY := 0.8
 
 var level := 1
 var size := 3
@@ -17,15 +17,23 @@ var taps := 0
 ## The tiles that solve the board as dealt.
 var answer: Array[int] = []
 
-var _next := 0.0
-var _hud := Ui.Hud.new()
+var hud := Hud.new()
+
+var _input := GridInput.new()
 var _box := StyleBoxFlat.new()
 
 
 func _ready() -> void:
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	add_child(_hud)
+	hud.setup(self, "all_white", "ALL WHITE", "MAKE EVERY TILE WHITE")
+	hud.next.connect(func() -> void: deal(level + 1))
+	_input.instant = true
+	_input.tapped.connect(func(at: Vector2i) -> void: tap(at.y * size + at.x))
+	add_child(_input)
 	deal(Save.best("all_white") + 1)
+
+
+func restart() -> void:
+	deal(level)
 
 
 ## The level number is the seed, so everyone gets the same boards.
@@ -33,7 +41,6 @@ func deal(number: int) -> void:
 	level = number
 	size = 3 if level <= 5 else 4 if level <= 20 else 5
 	taps = 0
-	_next = 0.0
 	var rng := RandomNumberGenerator.new()
 	rng.seed = level
 	white.resize(size * size)
@@ -48,7 +55,8 @@ func deal(number: int) -> void:
 		if not solved():
 			break
 	par = answer.size()
-	_hud.title.text = "BOARD %d" % level
+	_input.cells = Vector2i(size, size)
+	hud.title.text = "BOARD %d" % level
 	_update()
 
 
@@ -62,10 +70,10 @@ func tap(tile: int) -> void:
 	_flip(tile)
 	taps += 1
 	_update()
-	Input.vibrate_handheld(12)
+	hud.play("tap", 1.0 + white.count(true) * 0.03)
+	hud.buzz()
 	if solved():
-		Save.submit("all_white", level)
-		_next = NEXT_DELAY
+		hud.cleared(level, "PERFECT" if taps <= par else "SOLVED", "%d TAPS   TARGET %d" % [taps, par])
 
 
 func _flip(tile: int) -> void:
@@ -77,32 +85,21 @@ func _flip(tile: int) -> void:
 
 
 func _update() -> void:
-	_hud.message.text = "SOLVED" if solved() else "TAPS %d   TARGET %d" % [taps, par]
+	hud.message.text = "%d / %d" % [taps, par]
 	queue_redraw()
 
 
-func _process(delta: float) -> void:
-	if _next > 0.0:
-		_next -= delta
-		if _next <= 0.0:
-			deal(level + 1)
+func _process(_delta: float) -> void:
+	refresh()
 
 
-func _board() -> Rect2:
-	var view := get_viewport_rect().size
-	var side := minf(view.x - 90.0, view.y - 420.0)
-	return Rect2((view - Vector2(side, side)) / 2.0, Vector2(side, side))
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed and _board().has_point(event.position):
-		var at := Vector2i((event.position - _board().position) / _board().size * size)
-		at = at.clampi(0, size - 1)
-		tap(at.y * size + at.x)
+func refresh() -> void:
+	_input.rect = hud.fit(Vector2.ONE)
+	queue_redraw()
 
 
 func _draw() -> void:
-	var board := _board()
+	var board := _input.rect
 	var cell := board.size.x / size
 	_box.border_color = Color.WHITE
 	_box.set_border_width_all(4)
@@ -111,3 +108,4 @@ func _draw() -> void:
 		var at := board.position + Vector2(tile % size, tile / size) * cell
 		_box.bg_color = Color.WHITE if white[tile] else Color.BLACK
 		draw_style_box(_box, Rect2(at, Vector2(cell, cell)).grow(-cell * 0.05))
+	_input.draw_cursor(self)

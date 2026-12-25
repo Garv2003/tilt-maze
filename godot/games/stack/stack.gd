@@ -5,6 +5,7 @@ extends Node3D
 signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
+const Hud := preload("res://shared/hud.gd")
 
 const HEIGHT := 0.5
 const START_SIZE := Vector2(3, 3)
@@ -16,7 +17,8 @@ const KEEP := 24  # blocks further down than this are out of sight
 var score := 0
 var over := false
 
-var _hud := Ui.Hud.new()
+var hud := Hud.new()
+var perfect := 0  # exact drops in a row
 var _camera := Camera3D.new()
 var _tower: Array[MeshInstance3D] = []
 var _cuts: Array[MeshInstance3D] = []
@@ -34,27 +36,9 @@ static func landed(block: Rect2, under: Rect2) -> Rect2:
 
 
 func _ready() -> void:
-	_hud.back.connect(func() -> void: exit_requested.emit())
-	_hud.retry.connect(restart)
-	add_child(_hud)
-	_hud.title.text = "BLOCK DROP"
+	hud.setup(self, "stack", "BLOCK DROP", "TAP TO DROP")
 
-	var world := WorldEnvironment.new()
-	world.environment = Environment.new()
-	world.environment.background_mode = Environment.BG_COLOR
-	world.environment.background_color = Color.BLACK
-	world.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	world.environment.ambient_light_color = Color.WHITE
-	world.environment.ambient_light_energy = 0.1
-	add_child(world)
-
-	var sun := DirectionalLight3D.new()
-	# Top, right and left faces each catch a different amount of light.
-	sun.rotation_degrees = Vector3(-50, 70, 0)
-	sun.light_energy = 0.33
-	sun.shadow_enabled = true
-	add_child(sun)
-
+	Ui.light_scene(self)
 	_camera.projection = Camera3D.PROJECTION_ORTHOGONAL
 	_camera.keep_aspect = Camera3D.KEEP_WIDTH
 	_camera.size = 9.0
@@ -75,7 +59,8 @@ func restart() -> void:
 	over = false
 	_under = Rect2(-START_SIZE / 2, START_SIZE)
 	_tower.append(_make(_under, 0, true))
-	_hud.message.text = "TAP TO DROP"
+	perfect = 0
+	hud.score(0)
 	_next_block()
 
 
@@ -105,7 +90,8 @@ func drop() -> void:
 		over = true
 		_cuts.append(_block)
 		_block = null
-		_hud.finish("stack", score)
+		hud.shake(10)
+		hud.finish(score)
 		return
 
 	var level := score + 1
@@ -117,9 +103,25 @@ func drop() -> void:
 		_tower.pop_front().queue_free()
 	_under = kept
 	score += 1
-	_hud.message.text = str(score)
-	Input.vibrate_handheld(12)
+	hud.score(score)
+	hud.buzz()
+	if kept.size.is_equal_approx(block.size):
+		perfect += 1
+		hud.play("good", 1.0 + minf(perfect, 12) * 0.07)
+		hud.burst(_camera.unproject_position(_tower[-1].position), Color.WHITE, 8 + perfect * 2)
+		if perfect % 4 == 0:
+			_under = Rect2(kept.get_center() - _grown(kept.size) / 2.0, _grown(kept.size))
+			hud.show_hint("%d IN A ROW: BIGGER BLOCK" % perfect, 1.6)
+			hud.play("great")
+	else:
+		perfect = 0
+		hud.play("hit")
 	_next_block()
+
+
+## Four exact drops in a row win back some width.
+static func _grown(size: Vector2) -> Vector2:
+	return (size + Vector2(0.4, 0.4)).min(START_SIZE)
 
 
 func _cut_overhang(block: Rect2, kept: Rect2, level: int, white: bool) -> void:
@@ -138,13 +140,8 @@ func _cut_overhang(block: Rect2, kept: Rect2, level: int, white: bool) -> void:
 
 
 func _make(area: Rect2, level: int, white: bool) -> MeshInstance3D:
-	var mesh := MeshInstance3D.new()
-	mesh.mesh = BoxMesh.new()
-	mesh.mesh.size = Vector3(area.size.x, HEIGHT, area.size.y)
-	var paint := StandardMaterial3D.new()
-	paint.albedo_color = Color.WHITE if white else Color(0.16, 0.16, 0.16)
-	paint.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
-	mesh.material_override = paint
+	var paint := Ui.lit(Color.WHITE if white else Color(0.16, 0.16, 0.16))
+	var mesh := Ui.block(Vector3(area.size.x, HEIGHT, area.size.y), paint)
 	mesh.position = Vector3(area.get_center().x, level * HEIGHT, area.get_center().y)
 	add_child(mesh)
 	return mesh
@@ -155,6 +152,15 @@ func _camera_target() -> Vector3:
 
 
 func _process(delta: float) -> void:
+	advance(delta)
+	refresh()
+
+
+func refresh() -> void:
+	pass
+
+
+func advance(delta: float) -> void:
 	_camera.position = _camera.position.lerp(_camera_target(), minf(1.0, delta * 5.0))
 	if not over:
 		_time += delta
@@ -170,5 +176,5 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch and event.pressed:
+	if Ui.is_tap(event):
 		drop()
