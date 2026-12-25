@@ -41,6 +41,7 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   computer. `four_fall` is the example.
 - `duel.gd`: two people in real time, half the screen each, or one against a
   ladder of rivals. `face_off` is the example.
+- `hands.gd`: a hand showing any number of fingers. `hand_cricket` is the example.
 - `cards.gd`: decks and how cards are drawn. `patience` is the example.
 
 If the kit lacks something, keep a small private version in your own folder and

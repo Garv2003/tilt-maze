@@ -1123,6 +1123,30 @@ All cards face up. Build down in alternating suits, with four spare rooms for si
 *Ends:* all are home. Free undo.
 *With:* `patience` cards. Only deals a solver has won.
 
+### Batch 35: Classics everyone knows
+
+Asked for by the owner on 2026-12-26, in a tray of their own at the top. Real
+rules, our own look and, where a name is protected, our own name.
+
+| Id | Game | Players | Notes |
+|---|---|---|---|
+| `hand_cricket` | Hand Cricket | 1-2 | Odd-even toss, bat and bowl with fingers |
+| `ludo` | Ludo | 1-4 pass | Full rules and a quick mode; replaces `home_stretch` |
+| `snakes_ladders` | Snakes and Ladders | 1-4 pass | |
+| `chess` | Chess | 1-2 | All rules, computer from easy to hard |
+| maze chase, name to choose | Dots, a maze and chasers | 1 | Own name, character, chasers and maze: Pac-Man is a protected brand |
+| `stone_paper` | Stone Paper Scissors | 1-2 | Best of five, hidden picks |
+| `carrom` | Carrom | 1-2 | With Discs |
+| `tic_tac_toe` | Tic Tac Toe | 1-2 | |
+| `bingo` | Bingo | 1-6 | Tambola tickets too |
+| `brick_breaker` | Brick Breaker | 1 | |
+| `bubble_shooter` | Bubble Shooter | 1 | |
+| `word_search` | Word Search | 1 | |
+
+They take the places of `home_stretch`, `leave_me_one`, `sleepy_wink`,
+`crossed_tracks`, `on_your_head`, `switch_yard`, `big_over_small`,
+`toward_away`, `call_it`, `right_moment`, `hop_or_skip` and `dodge_drop`.
+
 ## 4. If work stops early
 
 | After batch | You have |
