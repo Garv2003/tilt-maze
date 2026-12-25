@@ -26,10 +26,11 @@ var _root := Control.new()
 var _sfx := Sfx.new()
 var _fx := Fx.new()
 var _fps := Ui.label("", 20, 0.5)
-var _pause_button := Ui.button("II")
+var _pause_button := Ui.button("II", Ui.Kind.OUTLINE)
 var _panel: Control
 var _panel_wait := 0.0
 var _hint_left := 0.0
+var _title_seen := ""
 
 
 ## `game` needs exit_requested and restart(). Call once from _ready().
@@ -115,7 +116,7 @@ func score(value: Variant) -> void:
 
 
 func show_hint(text: String, seconds := 8.0) -> void:
-	hint.text = text
+	hint.text = Ui.sentence(text)
 	_hint_left = seconds
 
 
@@ -179,7 +180,7 @@ func _open_panel(headline: String, big: String, detail: String, choices: Array) 
 	_close_panel(false)
 	_panel_wait = PANEL_DELAY
 	_panel = ColorRect.new()
-	_panel.color = Color(0, 0, 0, 0.82)
+	_panel.color = Color(0, 0, 0, 0.88)
 	_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_panel)
 	var centre := CenterContainer.new()
@@ -188,14 +189,15 @@ func _open_panel(headline: String, big: String, detail: String, choices: Array) 
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 22)
 	centre.add_child(list)
-	list.add_child(Ui.label(headline, 44))
+	list.add_child(Ui.label(Ui.sentence(headline), 60))
 	if big != "":
-		list.add_child(Ui.label(big, 120))
+		list.add_child(Ui.label(big, 168))
 	if detail != "":
-		list.add_child(Ui.label(detail, 30, 0.85))
+		list.add_child(Ui.label(Ui.sentence(detail), 32, 0.85))
 	var first: Button
 	for choice in choices + [["MENU", back.emit]]:
-		var button := Ui.button(choice[0])
+		var kind := Ui.Kind.ACCENT if first == null else Ui.Kind.OUTLINE
+		var button := Ui.button(Ui.sentence(choice[0]), kind)
 		button.pressed.connect(_choose.bind(choice[1]))
 		list.add_child(button)
 		if first == null:
@@ -209,7 +211,7 @@ func _open_panel(headline: String, big: String, detail: String, choices: Array) 
 func _choose(action: Callable) -> void:
 	if _panel == null or _panel_wait > 0.0:
 		return
-	play("tap")
+	play("open")
 	_close_panel(true)
 	if action.is_valid():
 		action.call()
@@ -235,6 +237,7 @@ func go_back() -> void:
 	if _panel == null:
 		pause()
 	else:
+		play("back")
 		_close_panel(true)
 		back.emit()
 
@@ -246,6 +249,9 @@ func _notification(what: int) -> void:
 
 func _process(delta: float) -> void:
 	_panel_wait = maxf(0.0, _panel_wait - delta)
+	if title.text != _title_seen:
+		_title_seen = Ui.name_case(title.text)
+		title.text = _title_seen
 	if _hint_left > 0.0 and _panel == null:
 		_hint_left -= delta
 		hint.modulate.a = clampf(_hint_left * 2.0, 0.0, 1.0)

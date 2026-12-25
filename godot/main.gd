@@ -4,6 +4,9 @@ extends Node
 
 const Menu := preload("res://menu.gd")
 const Quality := preload("res://shared/quality.gd")
+const Ui := preload("res://shared/ui.gd")
+const Sfx := preload("res://shared/sfx.gd")
+const Settings := preload("res://shared/settings.gd")
 const Registry := preload("res://games/registry.gd")
 
 const BASE := Vector2i(720, 1280)
@@ -12,6 +15,8 @@ const WIDE := Vector2i(960, 1280)  # play area used in landscape windows
 var _menu := Menu.new()
 var _quality := Quality.new()
 var _game: Node
+var _curtain := CanvasLayer.new()
+var _sheet := ColorRect.new()
 
 
 func _ready() -> void:
@@ -21,6 +26,11 @@ func _ready() -> void:
 	_fit_window()
 	_menu.chosen.connect(open_game)
 	add_child(_menu)
+	_curtain.layer = 10
+	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sheet.hide()
+	_curtain.add_child(_sheet)
+	add_child(_curtain)
 
 
 ## WASD works wherever the arrow keys do.
@@ -46,6 +56,9 @@ func _fit_window() -> void:
 func open_game(id: String) -> void:
 	if _game != null:
 		return
+	var group: Array = Registry.GROUPS[Registry.entry(id)[2]]
+	Ui.ACCENT = group[0]
+	Sfx.key = group[1]
 	_menu.hide()
 	_menu.process_mode = Node.PROCESS_MODE_DISABLED
 	_game = load(Registry.script_path(id)).new()
@@ -53,6 +66,21 @@ func open_game(id: String) -> void:
 	_game.exit_requested.connect(close_game)
 	add_child(_game)
 	_quality.set_playing(true)
+	_lift_curtain()
+
+
+## The tray's colour covers the screen and lifts away to show the game.
+func _lift_curtain() -> void:
+	if not Settings.effects:
+		return
+	var view := get_viewport().get_visible_rect().size
+	_sheet.color = Ui.ACCENT
+	_sheet.position = Vector2.ZERO
+	_sheet.size = view
+	_sheet.show()
+	var move := create_tween().set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_CUBIC)
+	move.tween_property(_sheet, "position:y", -view.y, 0.3)
+	move.tween_callback(_sheet.hide)
 
 
 func close_game() -> void:
@@ -64,6 +92,7 @@ func close_game() -> void:
 	_quality.set_playing(false)
 	_fit_window()
 	_menu.process_mode = Node.PROCESS_MODE_INHERIT
+	Sfx.key = 0
 	_menu.refresh()
 	_menu.show()
 

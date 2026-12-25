@@ -1,16 +1,39 @@
 extends RefCounted
 ## Every game in the app, in menu order. A game lives in games/<id>/<id>.gd and
 ## has its checks and bot in games/<id>/test.gd.
-##
-## Fields: id, title, category, and how the saved best reads on the menu.
 
+## Category: [colour of its tray and highlights, key its sounds play in].
+## Each colour is bright enough to read on black and to carry black text, and
+## they differ in lightness as well as hue. Names are always shown too.
+const GROUPS := {
+	"Steer": [Color("ff8552"), 0],
+	"Tap": [Color("ffc83d"), 2],
+	"Aim": [Color("5cc8ff"), -3],
+	"Think": [Color("4fe0a8"), -5],
+	"Numbers": [Color("b9a2ff"), 4],
+	"Versus": [Color("ff8fb8"), -1],
+	"Cards": [Color("f2eee4"), 5],
+	"Remember": [Color("c7e86b"), 1],
+}
+
+## id, title, category, and how the saved best reads on the menu.
 const LIST := [
-	["maze", "TILT MAZE", "TILT", "LEVEL %d"],
-	["sinkhole", "SINKHOLE", "TILT", "BEST %d"],
-	["downdraft", "DOWNDRAFT", "TILT", "BEST %d"],
-	["stack", "BLOCK DROP", "ONE TAP", "BEST %d"],
-	["overunder", "OVERUNDER", "ONE TAP", "BEST %d"],
-	["all_white", "ALL WHITE", "LOGIC", "BOARD %d"],
+	["maze", "Tilt Maze", "Steer", "Level %d"],
+	["sinkhole", "Sinkhole", "Steer", "Best %d"],
+	["downdraft", "Downdraft", "Steer", "Best %d"],
+	["tunnel_turn", "Tunnel Turn", "Steer", "Best %d"],
+	["ski_line", "Ski Line", "Steer", "Best %d"],
+	["low_pass", "Low Pass", "Steer", "Best %d"],
+	["long_hop", "Long Hop", "Steer", "Best %d"],
+	["stack", "Block Drop", "Tap", "Best %d"],
+	["overunder", "Overunder", "Tap", "Best %d"],
+	["knife_edge", "Knife Edge", "Tap", "Best %d"],
+	["two_step", "Two Step", "Tap", "Best %d"],
+	["loose_orbit", "Loose Orbit", "Tap", "Best %d"],
+	["swing_out", "Swing Out", "Tap", "Best %d"],
+	["brick_echo", "Brick Echo", "Tap", "Best %d"],
+	["dial_in", "Dial In", "Tap", "Best %d"],
+	["all_white", "All White", "Think", "Board %d"],
 ]
 
 
@@ -31,3 +54,11 @@ static func ids() -> Array[String]:
 	for entry in LIST:
 		found.append(entry[0])
 	return found
+
+
+## The list entry, or one made up for a game that is not listed yet.
+static func entry(id: String) -> Array:
+	for item in LIST:
+		if item[0] == id:
+			return item
+	return [id, id.capitalize(), "Steer", "Best %d"]

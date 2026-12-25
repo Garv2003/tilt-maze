@@ -20,6 +20,10 @@ window/stretch/aspect="expand"
 window/handheld/orientation=1
 window/ios/allow_high_refresh_rate=false
 
+[gui]
+
+theme/custom_font="res://assets/fonts/bold.tres"
+
 [input_devices]
 pointing/emulate_touch_from_mouse=true
 sensors/enable_gravity=true

@@ -1,25 +1,22 @@
 extends Node
-## Short sounds made in code, so the app ships no audio files for them.
+## Plays the cues in assets/sounds, made by tests/make_sounds.gd. Every pitch is
+## moved to the nearest note of a five-note scale, so a streak plays a tune.
 
 const Settings := preload("res://shared/settings.gd")
-const RATE := 22050
-const VOICES := 6
+const VOICES := 8
+const SCALE := [0, 2, 4, 7, 9]
+## Cues heard over and over vary a little, so they do not wear the ear out.
+const VARIED := ["tap", "tick", "hit", "whoosh"]
+## The same cue this soon again would only make it louder.
+const LEAST_GAP := 0.03
 
-## name: [start Hz, end Hz, seconds, noise 0..1, loudness]
-const CUES := {
-	"tap": [520.0, 480.0, 0.05, 0.0, 0.35],
-	"tick": [900.0, 900.0, 0.025, 0.0, 0.22],
-	"good": [620.0, 880.0, 0.11, 0.0, 0.4],
-	"great": [700.0, 1400.0, 0.2, 0.0, 0.45],
-	"hit": [190.0, 90.0, 0.09, 0.45, 0.5],
-	"bad": [300.0, 110.0, 0.3, 0.12, 0.5],
-	"win": [520.0, 1560.0, 0.45, 0.0, 0.45],
-	"whoosh": [500.0, 200.0, 0.14, 0.9, 0.22],
-}
+## Semitones up or down for the open game's category.
+static var key := 0
 
 static var _streams := {}
 var _players: Array[AudioStreamPlayer] = []
 var _turn := 0
+var _last := {}
 
 
 func _ready() -> void:
@@ -29,37 +26,36 @@ func _ready() -> void:
 		_players.append(player)
 
 
-## Raise `pitch` along a streak: 1.0, 1.06, 1.12 ... climbs in small steps.
+## Raise `pitch` along a streak: 1.0, 1.12, 1.26 ... each step climbs the scale.
 func play(cue: String, pitch := 1.0) -> void:
 	if not Settings.sound:
 		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _last.get(cue, -1.0) < LEAST_GAP:
+		return
+	_last[cue] = now
+	if not _streams.has(cue):
+		_streams[cue] = load("res://assets/sounds/%s.wav" % cue)
 	var player := _players[_turn]
 	_turn = (_turn + 1) % VOICES
-	player.stream = _stream(cue)
-	player.pitch_scale = clampf(pitch, 0.5, 3.0)
+	player.stream = _streams[cue]
+	player.pitch_scale = pow(2.0, (nearest_note(pitch) + key) / 12.0)
+	if cue in VARIED:
+		player.pitch_scale *= randf_range(0.985, 1.015)
+		player.volume_db = randf_range(-2.0, 0.0)
+	else:
+		player.volume_db = 0.0
 	player.play()
 
 
-static func _stream(cue: String) -> AudioStreamWAV:
-	if _streams.has(cue):
-		return _streams[cue]
-	var spec: Array = CUES[cue]
-	var count := int(spec[2] * RATE)
-	var data := PackedByteArray()
-	data.resize(count * 2)
-	var phase := 0.0
-	var noise := RandomNumberGenerator.new()
-	noise.seed = 7
-	for i in count:
-		var t := float(i) / count
-		phase += TAU * lerpf(spec[0], spec[1], t) / RATE
-		var tone := sin(phase) + 0.3 * sin(phase * 2.0)
-		var value := lerpf(tone, noise.randf_range(-1, 1), spec[3])
-		var fade := minf(1.0, i / 60.0) * (1.0 - t) * (1.0 - t)
-		data.encode_s16(i * 2, int(clampf(value * fade * spec[4], -1, 1) * 32000))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = RATE
-	stream.data = data
-	_streams[cue] = stream
-	return stream
+## Semitones from the base note to the scale note nearest this pitch, at most
+## two octaves up and one down.
+static func nearest_note(pitch: float) -> int:
+	var wanted := clampf(12.0 * log(maxf(pitch, 0.01)) / log(2.0), -12.0, 24.0)
+	var best := 0
+	for octave in range(-1, 3):
+		for step in SCALE:
+			var note: int = octave * 12 + step
+			if note <= 24 and absf(note - wanted) < absf(best - wanted):
+				best = note
+	return best

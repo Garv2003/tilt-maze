@@ -39,9 +39,22 @@ say so in your report.
 
 ## Look
 
-Black background, white shapes, `Ui.DIM` for quiet things. Orange (`Ui.ACCENT`)
-only for what the player controls or chases, and it must differ in shape too.
-No image, font or sound files. Default font, capitals, few words. No emoji or
+Black background, white shapes, `Ui.DIM` for quiet things. `Ui.ACCENT` only for
+what the player controls or chases, and it must differ in shape too.
+
+- The accent is the colour of the game's category (orange, yellow, blue, green,
+  violet, pink, cream or lime). Read `Ui.ACCENT` when drawing or in `_ready`,
+  never in a `const` or a `static var`, and never write the hex value.
+- Every accent is weak on white. Where one can touch a white shape, put a black
+  edge at least 5 px wide around it.
+- Whatever moves or can hurt the player must stand out from the black. Never
+  draw it darker than `Ui.DIM`, and give a black shape a white outline.
+- Extra buttons use `Ui.Kind.OUTLINE`. `Ui.Kind.ACCENT` is for the one main
+  action on a screen.
+
+No image, font or sound files. Default font, few words. The kit turns capitals
+in titles, hints and panels into normal writing. For `hud.message.text` and
+text you draw yourself, write it that way: "Chain x3", not "CHAIN X3". No emoji or
 unusual symbols: the font may lack them. Text at least 24 px, touch targets at
 least 88 px where the board allows it.
 

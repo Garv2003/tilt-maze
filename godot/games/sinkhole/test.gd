@@ -22,6 +22,9 @@ func run(t: RefCounted) -> void:
 	var still: Node = t.open("sinkhole")
 	still._left[still._at] = still.crack_time()
 	still.advance(t.DT, Vector2.ZERO)
+	t.check(not still.over and not still.is_hole(still._at), "the first early fall is forgiven")
+	still._left[still._at] = still.crack_time()
+	still.advance(t.DT, Vector2.ZERO)
 	t.check(still.over, "a dropped tile ends the run")
 	still.free()
 

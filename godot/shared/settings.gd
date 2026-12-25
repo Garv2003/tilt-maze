@@ -8,6 +8,7 @@ static var vibration := true
 static var effects := true  # screen shake and particles
 static var use_tilt := true
 static var show_fps := false
+static var last_game := ""
 static var _loaded := false
 
 
@@ -22,6 +23,7 @@ static func load_once() -> void:
 	effects = file.get_value("settings", "effects", effects)
 	use_tilt = file.get_value("settings", "use_tilt", use_tilt)
 	show_fps = file.get_value("settings", "show_fps", show_fps)
+	last_game = file.get_value("settings", "last_game", last_game)
 
 
 static func store() -> void:
@@ -31,4 +33,5 @@ static func store() -> void:
 	file.set_value("settings", "effects", effects)
 	file.set_value("settings", "use_tilt", use_tilt)
 	file.set_value("settings", "show_fps", show_fps)
+	file.set_value("settings", "last_game", last_game)
 	file.save(PATH)

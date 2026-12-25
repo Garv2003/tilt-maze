@@ -136,8 +136,8 @@ func _draw() -> void:
 		draw_circle(origin + hole * cell + sink, Level.HOLE_RADIUS * cell, Color.WHITE, false, 3.0, true)
 	var goal := origin + _level.goal * cell
 	var pulse := 0.41 + 0.11 * sin(Time.get_ticks_msec() / 480.0)
-	draw_circle(goal, Level.GOAL_RADIUS * cell, Color.WHITE, false, 3.0, true)
-	draw_circle(goal, Level.GOAL_RADIUS * cell * pulse, Color.WHITE, true, -1.0, true)
+	draw_circle(goal, Level.GOAL_RADIUS * cell, Ui.ACCENT, false, 5.0, true)
+	draw_circle(goal, Level.GOAL_RADIUS * cell * pulse, Ui.ACCENT, true, -1.0, true)
 
 	var tops: Array[Rect2] = []
 	for wall in _level.walls:

@@ -6,6 +6,7 @@ extends SceneTree
 
 const Kit := preload("res://tests/kit.gd")
 const Registry := preload("res://games/registry.gd")
+const Ui := preload("res://shared/ui.gd")
 const Save := preload("res://shared/save.gd")
 const TIMES := [0.0, 3.0, 10.0, 25.0, 120.0]
 
@@ -38,6 +39,7 @@ func _run() -> void:
 
 
 func _strip(t: Kit, id: String, out: String, thumbs: bool) -> void:
+	Ui.ACCENT = Registry.GROUPS[Registry.entry(id)[2]][0]
 	var game := t.open(id, 5)
 	var bot: RefCounted = load(Registry.test_path(id)).new()
 	var strip: Image

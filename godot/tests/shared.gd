@@ -2,6 +2,8 @@ extends RefCounted
 ## Checks for the shared code.
 
 const Tilt := preload("res://shared/tilt.gd")
+const Ui := preload("res://shared/ui.gd")
+const Sfx := preload("res://shared/sfx.gd")
 const Save := preload("res://shared/save.gd")
 const Registry := preload("res://games/registry.gd")
 
@@ -12,10 +14,18 @@ func run(t: RefCounted) -> void:
 	t.check(Save.submit("x", 5) == 5, "first score is kept")
 	t.check(Save.submit("x", 3) == 5, "a lower score does not replace it")
 	t.check(Save.best("x") == 5, "best is read back")
+	t.check(Sfx.nearest_note(1.0) == 0, "no pitch change keeps the base note")
+	t.check(Sfx.nearest_note(1.06) in Sfx.SCALE, "a small rise stays on the scale")
+	t.check(Sfx.nearest_note(2.0) == 12, "double pitch is an octave")
+	t.check(Ui.sentence("TAP TO SWAP") == "Tap to swap", "capitals are softened")
+	t.check(Ui.sentence("3.7 SECONDS") == "3.7 seconds", "numbers are kept")
+	t.check(Ui.sentence("CHAIN x3") == "Chain x3", "mostly capitals are softened")
+	t.check(Ui.name_case("BLOCK DROP") == "Block Drop", "names keep their capitals")
 	var seen := {}
 	for entry in Registry.LIST:
 		t.check(not seen.has(entry[0]), "%s is listed once" % entry[0])
 		seen[entry[0]] = true
+		t.check(Registry.GROUPS.has(entry[2]), "%s has a known category" % entry[0])
 		t.check(entry[1].length() <= 12, "%s fits its card" % entry[1])
 		t.check(ResourceLoader.exists(Registry.script_path(entry[0])), "%s has a script" % entry[0])
 

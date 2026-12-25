@@ -23,6 +23,7 @@ var _camera := Camera3D.new()
 var _tower: Array[MeshInstance3D] = []
 var _cuts: Array[MeshInstance3D] = []
 var _block: MeshInstance3D
+var _moving := Ui.lit(Ui.ACCENT)
 var _under := Rect2(-START_SIZE / 2, START_SIZE)
 var _time := 0.0
 
@@ -67,6 +68,7 @@ func restart() -> void:
 func _next_block() -> void:
 	_time = 0.0
 	_block = _make(_under, score + 1, score % 2 == 1)
+	_block.material_override = _moving
 	_slide()
 
 
@@ -117,7 +119,7 @@ func drop() -> void:
 	if kept.size.is_equal_approx(block.size):
 		perfect += 1
 		hud.play("good", 1.0 + minf(perfect, 12) * 0.07)
-		hud.burst(_camera.unproject_position(_tower[-1].position), Color.WHITE, 8 + perfect * 2)
+		hud.burst(_camera.unproject_position(_tower[-1].position), Ui.ACCENT, 8 + perfect * 2)
 		if perfect % 4 == 0:
 			_under = Rect2(kept.get_center() - _grown(kept.size) / 2.0, _grown(kept.size))
 			hud.show_hint("%d IN A ROW: BIGGER BLOCK" % perfect, 1.6)

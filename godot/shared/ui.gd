@@ -1,8 +1,11 @@
 extends RefCounted
 ## Black and white controls used by every screen.
 
-## The one colour, kept for the thing you control or chase.
-const ACCENT := Color("ff5a36")
+enum Kind { PLAIN, ACCENT, OUTLINE }
+
+## The one colour in a game, kept for the thing you control or chase. It is the
+## colour of the tray the game sits in, set before the game opens.
+static var ACCENT := Color("ff8552")
 const DIM := Color(0.32, 0.32, 0.32)
 
 
@@ -17,20 +20,60 @@ static func label(text: String, size: int, alpha := 1.0) -> Label:
 	return node
 
 
-static func button(text: String) -> Button:
+## PLAIN is white, ACCENT is the one thing to press next, OUTLINE is the rest.
+static func button(text: String, kind := Kind.PLAIN) -> Button:
 	var node := Button.new()
 	node.text = text
-	node.custom_minimum_size = Vector2(420, 100)
-	node.add_theme_font_size_override("font_size", 34)
-	for state in ["normal", "hover", "pressed"]:
-		node.add_theme_stylebox_override(state, box(Color.BLACK if state == "pressed" else Color.WHITE))
-	var focus := box(Color.TRANSPARENT, ACCENT, 6)
-	focus.draw_center = false
-	node.add_theme_stylebox_override("focus", focus)
-	for state in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
-		node.add_theme_color_override(state, Color.BLACK)
-	node.add_theme_color_override("font_pressed_color", Color.WHITE)
+	node.custom_minimum_size = Vector2(420, 104)
+	node.add_theme_font_size_override("font_size", 36)
+	style(node, kind)
 	return node
+
+
+static func style(node: Button, kind: Kind) -> void:
+	var fill: Color = [Color.WHITE, ACCENT, Color.BLACK][kind]
+	var edge: Color = [Color.WHITE, ACCENT, Color.WHITE][kind]
+	node.add_theme_stylebox_override("normal", box(fill, edge, 4, 24))
+	node.add_theme_stylebox_override("hover", box(fill, edge, 4, 24))
+	node.add_theme_stylebox_override("pressed", box(DIM, edge, 4, 24))
+	var focus := box(Color.TRANSPARENT, ACCENT if kind == Kind.OUTLINE else Color.WHITE, 6, 30)
+	focus.draw_center = false
+	focus.set_expand_margin_all(9)
+	node.add_theme_stylebox_override("focus", focus)
+	var ink := Color.WHITE if kind == Kind.OUTLINE else Color.BLACK
+	for state in ["font_color", "font_hover_color", "font_focus_color", "font_hover_pressed_color"]:
+		node.add_theme_color_override(state, ink)
+	node.add_theme_color_override("font_pressed_color", Color.WHITE)
+
+
+## Games write in capitals; people read this more easily: "Tap to swap".
+static func sentence(text: String) -> String:
+	if not _shouts(text):
+		return text
+	var low := text.to_lower()
+	return low.left(1).to_upper() + low.substr(1)
+
+
+## The same for names: "BLOCK DROP" is "Block Drop".
+static func name_case(text: String) -> String:
+	if not _shouts(text):
+		return text
+	var words: Array[String] = []
+	for word in text.to_lower().split(" "):
+		words.append(word.left(1).to_upper() + word.substr(1))
+	return " ".join(words)
+
+
+## Mostly capitals. "CHAIN x3" counts, "Close call" and "3 left" do not.
+static func _shouts(text: String) -> bool:
+	var high := 0
+	var low := 0
+	for letter in text:
+		if letter != letter.to_lower():
+			high += 1
+		elif letter != letter.to_upper():
+			low += 1
+	return high > low and high > 1
 
 
 static func box(fill: Color, edge := Color.WHITE, width := 3, radius := 14) -> StyleBoxFlat:
@@ -91,7 +134,7 @@ static func light_scene(root: Node3D) -> void:
 	root.add_child(world)
 	var sun := DirectionalLight3D.new()
 	sun.rotation_degrees = Vector3(-50, 70, 0)
-	sun.light_energy = 0.45
+	sun.light_energy = 0.7
 	root.add_child(sun)
 
 

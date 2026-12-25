@@ -154,6 +154,7 @@ func _draw() -> void:
 		elif part.kind != Kind.LOW:
 			draw_rect(Rect2(from, top, width + 1.0, slab), Color.WHITE)
 	var at := Vector2(view.x * 0.25, floor_y - (_height + RADIUS) * unit)
+	draw_circle(at, RADIUS * unit + 6.0, Color.BLACK, true, -1.0, true)
 	draw_circle(at, RADIUS * unit, Ui.ACCENT, true, -1.0, true)
 	var spoke := Vector2.from_angle(x / RADIUS) * RADIUS * unit * 0.55
 	draw_circle(at + spoke, unit * 0.06, Color.BLACK, true, -1.0, true)

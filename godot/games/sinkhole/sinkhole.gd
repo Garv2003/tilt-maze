@@ -13,6 +13,7 @@ const SIZE := Vector2i(8, 11)
 const PICKUP := 0.62
 const CHAIN_TIME := 3.5
 const MAX_CHAIN := 5
+const SAVE_RINGS := 20  # no rescue after this many
 
 var marble := Marble.new()
 var rng := RandomNumberGenerator.new()
@@ -21,6 +22,8 @@ var score := 0
 var rings := 0
 var chain := 0
 var over := false
+## The first fall early in a run refills the floor instead of ending it.
+var saved := false
 
 ## Seconds since each damaged tile was left. Tiles not listed are whole.
 var _left := {}
@@ -53,6 +56,7 @@ func restart() -> void:
 	rings = 0
 	chain = 0
 	over = false
+	saved = false
 	_since_ring = 0.0
 	_smooth = Vector2.ZERO
 	_tilt.calibrate()
@@ -103,6 +107,15 @@ func advance(delta: float, tilt: Vector2) -> void:
 	# Clipping a corner is forgiven; the marble must be well inside the hole.
 	var off := (marble.pos - Vector2(tile) - Vector2(0.5, 0.5)).abs()
 	if is_hole(tile) and maxf(off.x, off.y) < 0.36:
+		if not saved and rings < SAVE_RINGS:
+			saved = true
+			chain = 0
+			_left.clear()
+			marble.vel = Vector2.ZERO
+			hud.shake(8)
+			hud.play("bad")
+			hud.show_hint("SAVED ONCE: AVOID THE HOLES", 3.0)
+			return
 		over = true
 		hud.shake(12)
 		hud.finish(score)
@@ -152,6 +165,7 @@ func _draw() -> void:
 			_box.set_corner_radius_all(int(side * 0.14))
 			draw_style_box(_box, Rect2(centre - Vector2(side, side) / 2, Vector2(side, side)))
 	var goal := origin + (Vector2(ring) + Vector2(0.5, 0.5)) * cell
+	draw_circle(goal, cell * 0.3, Color.BLACK, false, cell * 0.12 + 10.0, true)
 	draw_circle(goal, cell * 0.3, Ui.ACCENT, false, cell * 0.12, true)
 	if not over:
 		var at := origin + marble.pos * cell
