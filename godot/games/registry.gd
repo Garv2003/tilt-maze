@@ -90,6 +90,12 @@ const LIST := [
 	["recoil_room", "Recoil Room", "Together", "Won %d", [1, 4]],
 	["low_tide", "Low Tide", "Together", "Won %d", [1, 4]],
 	["last_brake", "Last Brake", "Together", "Won %d", [1, 4]],
+	["copy_of_copy", "Copy Chain", "Party", "Played %d", [3, 10]],
+	["one_line_each", "One Line", "Party", "Played %d", [3, 10]],
+	["three_part_beast", "Mixed Beast", "Party", "Played %d", [3, 10]],
+	["who_drew_it", "Who Drew It?", "Party", "Played %d", [3, 10]],
+	["eyes_shut", "Eyes Shut", "Party", "Played %d", [3, 10]],
+	["five_strokes", "Five Strokes", "Party", "Played %d", [4, 10]],
 ]
 
 

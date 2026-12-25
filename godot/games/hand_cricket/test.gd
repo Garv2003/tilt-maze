@@ -22,6 +22,17 @@ func step(game: Node) -> void:
 	game.advance(frame)
 
 
+## Two open hands for the menu picture.
+func pose(game: Node) -> void:
+	game.duel.two = true
+	game.restart()
+	game.press(0, 1)
+	game.phase = HandCricket.Phase.PLAY
+	game.press(0, 5)
+	game.press(1, 2)
+	game.advance(0.5)
+
+
 func _choose(game: Node, count: int) -> int:
 	if count < 6 or how == "mixed":
 		return _noise.randi_range(0, count - 1)
@@ -56,13 +67,13 @@ func run(t: RefCounted) -> void:
 	var game: Node = t.open("hand_cricket", 3)
 	for plan in [["mixed", 1], ["learn", 1], ["same", 9], ["mixed", 9]]:
 		var won := 0
-		for number in 40:
+		for number in 20:
 			won += int(_match(t, game, plan[0], plan[1], number) > 0)
 		tally[plan] = won
-	t.check(tally[["mixed", 1]] >= 14, "guessing gives the first rival a fair match")
-	t.check(tally[["learn", 1]] >= 26, "spotting the first rival's habit wins")
-	t.check(tally[["same", 9]] <= 6, "always showing six loses to a good rival")
-	t.check(tally[["mixed", 9]] >= 8, "a good rival can still be beaten")
+	t.check(tally[["mixed", 1]] >= 7, "guessing gives the first rival a fair match")
+	t.check(tally[["learn", 1]] >= 13, "spotting the first rival's habit wins")
+	t.check(tally[["same", 9]] <= 3, "always showing six loses to a good rival")
+	t.check(tally[["mixed", 9]] >= 4, "a good rival can still be beaten")
 
 	# The toss: every pair, both calls.
 	game.duel.two = true

@@ -39,6 +39,10 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   with lobby, computer players, points and the end. `not_me` is the example.
 - `board_duel.gd` with `mind.gd`: turn-based boards for two, or one against the
   computer. `four_fall` is the example.
+- `pass.gd`: three to ten people passing one device: cover screen, secret views
+  and votes, turn clock, teams, points. `sketch.gd` is a sheet to draw on,
+  `marks.gd` ten player marks, `words.gd` things to draw. `one_line_each` is the
+  example, and `tests/pass_bot.gd` plays any of them.
 - `duel.gd`: two people in real time, half the screen each, or one against a
   ladder of rivals. `face_off` is the example.
 - `hands.gd`: a hand showing any number of fingers. `hand_cricket` is the example.
@@ -117,6 +121,9 @@ Check that the bot does well on many seeds, that a careless player loses, that
 every level tried can be solved, and the rules that are easy to get wrong. The
 whole file should take under 5 seconds. A failing check means fix the game, not
 loosen the check.
+
+`pose(game)` is optional: it sets up a good moment for the menu picture, or draws
+one with `tests/doodle.gd` when the screens are mostly words.
 
 ## Commands
 

@@ -62,7 +62,7 @@ static func name_case(text: String) -> String:
 		return text
 	var words: Array[String] = []
 	for word in text.to_lower().split(" "):
-		var small := word in ["of", "the", "and", "to"] and not words.is_empty()
+		var small := word in ["a", "of", "the", "and", "to"] and not words.is_empty()
 		words.append(word if small else word.left(1).to_upper() + word.substr(1))
 	return " ".join(words)
 

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Doodle := preload("res://tests/doodle.gd")
 const NotMe := preload("res://games/not_me/not_me.gd")
 
 var hold := 1.0  # seconds the person keeps the parcel
@@ -50,3 +51,16 @@ func run(t: RefCounted) -> void:
 	game._pass_on((one + 1) % 4)
 	t.check(game.holder == one, "only the holder can pass")
 	game.free()
+
+
+func pose(game: Node) -> void:
+	Doodle.show(game, [
+		[[Vector2(24, 46), Vector2(24, 84), Vector2(76, 84), Vector2(76, 46), Vector2(24, 46)], Color.WHITE, 6],
+		[[Vector2(18, 46), Vector2(82, 46)], Color.WHITE, 9],
+		[[Vector2(50, 50), Vector2(50, 84)], Color.WHITE, 6],
+		[Doodle.arc(Vector2(50, 27), Vector2(14, 14), 90, 270).slice(0, 26), Color.WHITE, 4],
+		[[Vector2(47, 11)], Doodle.Ui.ACCENT, 9],
+		[[Vector2(60, 6), Vector2(67, 2)], Doodle.Ui.ACCENT, 4],
+		[[Vector2(61, 13), Vector2(70, 14)], Doodle.Ui.ACCENT, 4],
+		[[Vector2(57, 20), Vector2(64, 26)], Doodle.Ui.ACCENT, 4],
+	])
