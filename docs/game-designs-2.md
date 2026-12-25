@@ -1,4 +1,4 @@
-# Monobox: 144 more game designs (games 57 to 200)
+# Jubako: 144 more game designs (games 57 to 200)
 
 Designs on paper. Nothing here has been played, so fun, batch order and numbers are opinion until people try them. The titles have not been checked against app stores or trademarks; do that before release. The 12 rules in `game-designs.md` still apply.
 

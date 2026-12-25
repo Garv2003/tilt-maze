@@ -1,4 +1,4 @@
-# Monobox (Godot)
+# Jubako (Godot)
 
 Needs Godot 4.8. Open this folder in the editor and press F5, or run:
 
@@ -16,6 +16,7 @@ On a PC, drag or use the arrow keys instead of tilting.
 | `ages.gd` | How long simulated players of 10, 20, 24 and 50 last |
 | `fun.gd` | Common reasons a game is dull: dead time, no rewards, skill that does not pay |
 | `ui.gd` | Are buttons big enough and named, and do focus and Back behave |
+| `make_icons.gd` | Draws all app icons from `assets/mark.svg` |
 | `speed.gd` | What each frame costs |
 | `listen.gd` | Loudness, clicks, tuning, and what a phone speaker can play |
 

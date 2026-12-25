@@ -1,10 +1,10 @@
-# Monobox: 12 rules and 50 game designs
+# Jubako: 12 rules and 50 game designs
 
 These are designs on paper. Hooks, batch order and tuning numbers are opinion until a person has played the game. The titles have not been checked for trademarks or against the app stores; do that before release.
 
 ## 1. Rules a programmer can check
 
-The numbers are starting targets chosen for Monobox, unless a source is given for the number itself.
+The numbers are starting targets chosen for Jubako, unless a source is given for the number itself.
 
 1. **Restart fast.** One press goes from the end panel to live play in under 1 s, with no menu. Super Hexagon's quick restart was deliberate, and its music restarts at a random point so failure doesn't feel like starting over. [Engadget](https://www.engadget.com/2012-09-21-terry-cavanagh-goes-inside-super-hexagon.html)
 2. **Forgive input.** Buffer a press for about 3–10 frames and allow about 5–10 frames of lateness at edges. Input feels heavy well above roughly 100 ms. [Webiano](https://webiano.digital/knowledge-base/gaming/game-design/game-feel/) (a secondary source)

@@ -1,18 +1,18 @@
-name: monobox
+name: jubako
 
 on:
   push:
     branches: [main, dev]
-    paths: ["godot/**", ".github/workflows/monobox.yml"]
+    paths: ["godot/**", ".github/workflows/jubako.yml"]
   pull_request:
-    paths: ["godot/**", ".github/workflows/monobox.yml"]
+    paths: ["godot/**", ".github/workflows/jubako.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: monobox-${{ github.ref }}
+  group: jubako-${{ github.ref }}
   cancel-in-progress: true
 
 env:
@@ -79,22 +79,22 @@ jobs:
         run: |
           mkdir -p godot/build/{windows,linux,macos,android}
           godot --headless --path godot --import
-          godot --headless --path godot --export-debug "Android APK" build/android/monobox.apk
-          godot --headless --path godot --export-release "Windows" build/windows/monobox.exe
-          godot --headless --path godot --export-release "Linux" build/linux/monobox.x86_64
-          godot --headless --path godot --export-release "macOS" build/macos/monobox.zip
+          godot --headless --path godot --export-debug "Android APK" build/android/jubako.apk
+          godot --headless --path godot --export-release "Windows" build/windows/jubako.exe
+          godot --headless --path godot --export-release "Linux" build/linux/jubako.x86_64
+          godot --headless --path godot --export-release "macOS" build/macos/jubako.zip
           ls -lR godot/build
-          test -s godot/build/android/monobox.apk
-          test -s godot/build/windows/monobox.exe
-          test -s godot/build/linux/monobox.x86_64
-          test -s godot/build/macos/monobox.zip
+          test -s godot/build/android/jubako.apk
+          test -s godot/build/windows/jubako.exe
+          test -s godot/build/linux/jubako.x86_64
+          test -s godot/build/macos/jubako.zip
       - name: Start the Linux build once
         run: |
-          chmod +x godot/build/linux/monobox.x86_64
-          godot/build/linux/monobox.x86_64 --headless --quit-after 120 2>&1 | tee run.log
+          chmod +x godot/build/linux/jubako.x86_64
+          godot/build/linux/jubako.x86_64 --headless --quit-after 120 2>&1 | tee run.log
           ! grep -E "SCRIPT ERROR|Failed to load" run.log
       - uses: actions/upload-artifact@v4
         with:
-          name: monobox-test-builds
+          name: jubako-test-builds
           path: godot/build
           retention-days: 14

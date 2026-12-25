@@ -61,7 +61,14 @@ func _ready() -> void:
 	_space(30)
 	var top := HBoxContainer.new()
 	_list.add_child(top)
-	var name_label := Ui.label("Monobox", 88)
+	top.add_theme_constant_override("separation", 16)
+	var mark := TextureRect.new()
+	mark.texture = preload("res://assets/mark.png")
+	mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	mark.custom_minimum_size = Vector2(104, 104)
+	top.add_child(mark)
+	var name_label := Ui.label("Jubako", 88)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	top.add_child(name_label)

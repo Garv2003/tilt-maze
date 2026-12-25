@@ -1,4 +1,4 @@
-# Making a game for Monobox
+# Making a game for Jubako
 
 A game is one folder, `godot/games/<id>/`, holding `<id>.gd` and `test.gd`.
 Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
@@ -149,7 +149,7 @@ The second plays the bot and saves one strip of pictures: start, 3 s, 10 s,
 
 ## Players of every age
 
-Monobox is for a 10-year-old, a 20- or 24-year-old and a 50-year-old alike.
+Jubako is for a 10-year-old, a 20- or 24-year-old and a 50-year-old alike.
 `tests/person.gd` gives a bot human limits. Action games must support it: put
 `var person: RefCounted` in `test.gd`, and in `step()`, when it is set,
 
