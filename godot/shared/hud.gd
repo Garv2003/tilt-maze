@@ -149,9 +149,10 @@ func finish(value: int, headline := "") -> void:
 	_open_panel(headline, str(value), "BEST %d" % top, [["PLAY AGAIN", retry.emit]])
 
 
-## Ends a match with no score, such as two players on one phone.
-func finish_match(headline: String, detail := "") -> void:
-	play("win")
+## Ends a match with no score, such as two players on one phone. Pass `lost`
+## when the player lost to the computer.
+func finish_match(headline: String, detail := "", lost := false) -> void:
+	play("bad" if lost else "win")
 	buzz(60)
 	_open_panel(headline, "", detail, [["PLAY AGAIN", retry.emit]])
 

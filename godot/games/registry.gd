@@ -53,6 +53,11 @@ const LIST := [
 	["inkling", "Inkling", "Numbers", "Board %d"],
 	["island_hop", "Island Hop", "Numbers", "Map %d"],
 	["six_pack", "Six Pack", "Numbers", "Board %d"],
+	["flip_side", "Flip Side", "Versus", "Beat level %d"],
+	["four_fall", "Four Fall", "Versus", "Beat level %d"],
+	["fenced_in", "Fenced In", "Versus", "Beat level %d"],
+	["kingmaker", "Kingmaker", "Versus", "Beat level %d"],
+	["seedlings", "Seedlings", "Versus", "Beat level %d"],
 	["long_tail", "Long Tail", "Steer", "Best %d"],
 ]
 
