@@ -18,6 +18,7 @@ window/size/window_height_override=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=1
+window/ios/allow_high_refresh_rate=false
 
 [input_devices]
 pointing/emulate_touch_from_mouse=true
@@ -29,3 +30,4 @@ renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
 environment/defaults/default_clear_color=Color(0, 0, 0, 1)
 anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size.mobile=1024

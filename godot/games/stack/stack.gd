@@ -10,7 +10,7 @@ const Hud := preload("res://shared/hud.gd")
 const HEIGHT := 0.5
 const START_SIZE := Vector2(3, 3)
 const TRAVEL := 4.2
-const PERFECT := 0.12  # this close to lined up counts as exact
+const PERFECT := 0.2  # this close to lined up counts as exact
 const CUT_FALL := 14.0
 const KEEP := 24  # blocks further down than this are out of sight
 
@@ -70,8 +70,17 @@ func _next_block() -> void:
 	_slide()
 
 
+func _rate() -> float:
+	return 1.0 + minf(score * 0.04, 2.0)
+
+
+## Seconds until the block is next above the tower.
+func seconds_to_centre() -> float:
+	return fposmod(PI / 2.0 - _time * _rate() + 0.6, PI) / _rate() - 0.6 / _rate()
+
+
 func _slide() -> void:
-	var offset := cos(_time * (1.5 + minf(score * 0.04, 1.5))) * -TRAVEL
+	var offset := cos(_time * _rate()) * -TRAVEL
 	var centre := _under.get_center()
 	if score % 2 == 0:
 		centre.x += offset

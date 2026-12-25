@@ -16,6 +16,8 @@ const MAX_SPEED := 11.0
 const LATE := 0.16  # a swap this close to the end earns a bonus
 const LATE_BONUS := 5
 const AHEAD := 24.0
+## One mistake is forgiven before this distance, while the rule is still new.
+const RESCUE_UNTIL := 90.0
 
 var rng := RandomNumberGenerator.new()
 var track: Array[Dictionary] = []  # {kind, from, to, pit}
@@ -23,6 +25,8 @@ var x := 0.0
 var high := false
 var bonus := 0
 var over := false
+
+var _rescued := false
 
 var _height := 0.0
 var hud := Hud.new()
@@ -38,6 +42,7 @@ func restart() -> void:
 	high = false
 	bonus = 0
 	over = false
+	_rescued = false
 	_height = 0.0
 	track = [{"kind": Kind.LOW, "from": -10.0, "to": 6.0, "pit": false}]
 	_extend()
@@ -59,10 +64,12 @@ func _extend() -> void:
 		var from: float = track[-1].to
 		var speed := speed_at(from)
 		var kind := Kind.BOTH
-		var seconds := rng.randf_range(0.6, 1.0)
+		# Room to react: generous at first, tight from about 600 units on.
+		var calm := clampf(1.0 - from / 600.0, 0.0, 1.0)
+		var seconds := rng.randf_range(0.42, 0.7) + 0.6 * calm
 		if track[-1].kind == Kind.BOTH:
 			kind = Kind.LOW if rng.randf() < 0.5 else Kind.HIGH
-			seconds = rng.randf_range(0.35, 0.8)
+			seconds = rng.randf_range(0.3, 0.7) + 0.2 * calm
 		track.append({
 			"kind": kind, "from": from, "to": from + speed * seconds, "pit": rng.randf() < 0.5,
 		})
@@ -98,6 +105,13 @@ func advance(delta: float) -> void:
 	_extend()
 	var kind: Kind = current().kind
 	if (kind == Kind.LOW and high) or (kind == Kind.HIGH and not high):
+		if x < RESCUE_UNTIL and not _rescued:
+			_rescued = true
+			high = not high
+			hud.show_hint("SAVED ONCE: TAP TO SWAP", 3.0)
+			hud.play("hit")
+			hud.shake(6)
+			return
 		over = true
 		hud.shake(14)
 		hud.finish(score())

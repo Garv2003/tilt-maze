@@ -1,9 +1,13 @@
 extends RefCounted
 
+## Set by tests/ages.gd to play with human limits; null plays perfectly.
+var person: RefCounted
+
 
 func step(game: Node) -> void:
 	var to: Vector2 = game.floors[0].hole.get_center() - game.ball
-	game.advance(1.0 / 60, (to * 1.5).clampf(-1, 1))
+	var way: Vector2 = (to * (person.pace() / 8.0 if person else 1.5)).clampf(-1, 1)
+	game.advance(1.0 / 60, person.steer(way) if person else way)
 
 
 func run(t: RefCounted) -> void:

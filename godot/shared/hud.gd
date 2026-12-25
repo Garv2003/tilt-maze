@@ -18,9 +18,9 @@ const BOTTOM := 110.0  # height kept for the hint
 const PANEL_DELAY := 0.45
 
 var id := ""
-var title := Ui.label("", 26, 0.6)
+var title := Ui.label("", 28, 0.75)
 var message := Ui.label("", 56)
-var hint := Ui.label("", 26, 0.75)
+var hint := Ui.label("", 30, 0.9)
 
 var _root := Control.new()
 var _sfx := Sfx.new()
@@ -114,7 +114,7 @@ func score(value: Variant) -> void:
 	create_tween().tween_property(message, "scale", Vector2.ONE, 0.14)
 
 
-func show_hint(text: String, seconds := 5.0) -> void:
+func show_hint(text: String, seconds := 8.0) -> void:
 	hint.text = text
 	_hint_left = seconds
 
@@ -192,7 +192,7 @@ func _open_panel(headline: String, big: String, detail: String, choices: Array) 
 	if big != "":
 		list.add_child(Ui.label(big, 120))
 	if detail != "":
-		list.add_child(Ui.label(detail, 28, 0.65))
+		list.add_child(Ui.label(detail, 30, 0.85))
 	var first: Button
 	for choice in choices + [["MENU", back.emit]]:
 		var button := Ui.button(choice[0])

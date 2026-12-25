@@ -2,9 +2,13 @@ extends RefCounted
 
 const Sinkhole := preload("res://games/sinkhole/sinkhole.gd")
 
+## Set by tests/ages.gd to play with human limits; null plays perfectly.
+var person: RefCounted
+
 
 func step(game: Node) -> void:
-	game.advance(1.0 / 60, _steer(game))
+	var way := _steer(game)
+	game.advance(1.0 / 60, person.steer(way) if person else way)
 
 
 func run(t: RefCounted) -> void:
@@ -16,7 +20,7 @@ func run(t: RefCounted) -> void:
 	scores.sort()
 	t.check(scores[6] >= 10, "survivable, bot rings %s" % [scores])
 	var still: Node = t.open("sinkhole")
-	still._left[still._at] = Sinkhole.CRACK
+	still._left[still._at] = still.crack_time()
 	still.advance(t.DT, Vector2.ZERO)
 	t.check(still.over, "a dropped tile ends the run")
 	still.free()
@@ -36,4 +40,7 @@ func _steer(game: Node) -> Vector2:
 				came[to] = at
 				queue.append(to)
 	var target: Vector2 = Vector2(came.get(from, from)) + Vector2(0.5, 0.5)
+	if person:
+		var speed: Vector2 = ((target - game.marble.pos) * person.pace() * 1.4).limit_length(5.0)
+		return ((speed - game.marble.vel) * person.pace() / 13.0).limit_length(1.0)
 	return ((target - game.marble.pos) * 1.2 - game.marble.vel * 0.22).limit_length(1.0)

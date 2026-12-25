@@ -100,3 +100,29 @@ From `godot/`, with `G="$LOCALAPPDATA/Programs/Godot/4.8/Godot_v4.8-stable_win64
 
 The second plays the bot and saves one strip of pictures: start, 3 s, 10 s,
 25 s and the end. Look at it, and fix what is ugly, cramped or unclear.
+
+## Players of every age
+
+Monobox is for a 10-year-old, a 20- or 24-year-old and a 50-year-old alike.
+`tests/person.gd` gives a bot human limits. Action games must support it: put
+`var person: RefCounted` in `test.gd`, and in `step()`, when it is set,
+
+- steer with `person.steer(ideal)`, scaling the ideal by `person.pace()` so the
+  bot does not overshoot (see `downdraft` and `sinkhole`);
+- press with `person.press_in(seconds_until_ideal_press)` (see `stack`);
+- ask `person.slips()` once per decision, and get it wrong when true
+  (see `overunder`).
+
+Then run, one process per age at the same time:
+
+    timeout 100 "$G" --headless --path . -s tests/ages.gd -- <id> --age=10
+
+Targets: the middle run at age 10 lasts at least 25 s, few runs of any age end
+under 10 s, and ages 20 to 24 last clearly longer. Reach them with an easier
+start or one early rescue, not by flattening the later difficulty. The seconds
+depend on the bot's tactics, so trust comparisons more than exact values.
+
+Puzzles have no such bot. Their first three levels must be solvable by a child
+in under a minute each, nothing may be timed at the start, and undo or retry is
+always free. Use short, plain words a 10-year-old knows, and text of at least
+28 px for older eyes.

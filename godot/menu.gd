@@ -50,7 +50,7 @@ func _ready() -> void:
 	for entry in Registry.LIST:
 		if not groups.has(entry[2]):
 			_space(12)
-			_list.add_child(Ui.label(entry[2], 26, 0.6))
+			_list.add_child(Ui.label(entry[2], 30, 0.8))
 			var grid := GridContainer.new()
 			grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			grid.add_theme_constant_override("h_separation", GAP)
@@ -90,7 +90,7 @@ func _card(entry: Array) -> Button:
 	if ResourceLoader.exists(Registry.thumb_path(entry[0])):
 		picture.texture = load(Registry.thumb_path(entry[0]))
 	list.add_child(picture)
-	for size in [24, 19]:
+	for size in [25, 23]:
 		var line := Ui.label("", size)
 		line.add_theme_color_override("font_color", Color.BLACK)
 		list.add_child(line)

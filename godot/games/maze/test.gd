@@ -4,6 +4,8 @@ const Level := preload("res://games/maze/level.gd")
 const Marble := preload("res://games/maze/physics.gd")
 const Maze := preload("res://games/maze/maze.gd")
 
+## Set by tests/ages.gd to play with human limits; null plays perfectly.
+var person: RefCounted
 var _path: Array[Vector2] = []
 var _for := -1
 
@@ -15,7 +17,11 @@ func step(game: Node) -> void:
 		_path = _route(game._level)
 	if _path.size() > 1 and game.marble.pos.distance_to(_path[0]) < 0.45:
 		_path.pop_front()
-	game.advance(1.0 / 60, (_path[0] - game.marble.pos).normalized() * 0.5)
+	# A person brakes: aim for a gentle speed towards the next corner.
+	var way: Vector2 = (_path[0] - game.marble.pos).normalized() * 0.5
+	if person:
+		way = person.steer((way * 6.0 - game.marble.vel) * 0.18)
+	game.advance(1.0 / 60, way)
 
 
 ## Every level must be finished inside par, without a fall or the marble sinking

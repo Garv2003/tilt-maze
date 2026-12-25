@@ -13,7 +13,7 @@ const SPACING := 7.0
 const RADIUS := 0.35
 const STEER := 8.0  # sideways units per second at full tilt
 const FLOORS := 6
-const START_SPEED := 6.0
+const START_SPEED := 4.5
 const MAX_SPEED := 13.0
 
 var rng := RandomNumberGenerator.new()
@@ -71,11 +71,11 @@ func restart() -> void:
 
 
 static func speed_at(passed: int) -> float:
-	return minf(START_SPEED + passed * 0.12, MAX_SPEED)
+	return minf(START_SPEED + passed * 0.13, MAX_SPEED)
 
 
 static func gap_at(passed: int) -> float:
-	return maxf(2.6 - passed * 0.02, 1.6)
+	return maxf(3.4 - passed * 0.035, 1.6)
 
 
 ## The next gap is never further than the ball can travel in time.

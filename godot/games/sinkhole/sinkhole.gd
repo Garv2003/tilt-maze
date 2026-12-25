@@ -10,7 +10,6 @@ const Tilt := preload("res://shared/tilt.gd")
 const Marble := preload("res://games/maze/physics.gd")
 
 const SIZE := Vector2i(8, 11)
-const CRACK := 0.7  # seconds from leaving a tile to it dropping
 const PICKUP := 0.62
 const CHAIN_TIME := 3.5
 const MAX_CHAIN := 5
@@ -61,13 +60,18 @@ func restart() -> void:
 	_place_ring()
 
 
+## Seconds from leaving a tile to it dropping. Newcomers get time to turn back.
+func crack_time() -> float:
+	return maxf(1.3 - rings * 0.03, 0.65)
+
+
 ## How long a hole stays open. It grows, so the floor gets emptier.
 func hole_time() -> float:
-	return minf(3.0 + rings * 0.12, 8.0)
+	return minf(2.0 + rings * 0.15, 8.0)
 
 
 func is_hole(tile: Vector2i) -> bool:
-	return _left.get(tile, 0.0) >= CRACK
+	return _left.get(tile, 0.0) >= crack_time()
 
 
 func _place_ring() -> void:
@@ -86,7 +90,7 @@ func advance(delta: float, tilt: Vector2) -> void:
 	_since_ring += delta
 	for tile in _left.keys():
 		_left[tile] += delta
-		if _left[tile] > CRACK + hole_time():
+		if _left[tile] > crack_time() + hole_time():
 			_left.erase(tile)
 
 	marble.step_frame(_walls, tilt, delta)
@@ -140,7 +144,7 @@ func _draw() -> void:
 	for y in SIZE.y:
 		for x in SIZE.x:
 			var tile := Vector2i(x, y)
-			var full := 1.0 - clampf(_left.get(tile, 0.0) / CRACK, 0.0, 1.0)
+			var full := 1.0 - clampf(_left.get(tile, 0.0) / crack_time(), 0.0, 1.0)
 			if full <= 0.0:
 				continue
 			var side := cell * 0.94 * (0.35 + 0.65 * full)

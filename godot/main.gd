@@ -3,17 +3,20 @@ extends Node
 ## phones, tablets and desktops.
 
 const Menu := preload("res://menu.gd")
+const Quality := preload("res://shared/quality.gd")
 const Registry := preload("res://games/registry.gd")
 
 const BASE := Vector2i(720, 1280)
 const WIDE := Vector2i(960, 1280)  # play area used in landscape windows
 
 var _menu := Menu.new()
+var _quality := Quality.new()
 var _game: Node
 
 
 func _ready() -> void:
 	_add_keys()
+	add_child(_quality)
 	get_tree().root.size_changed.connect(_fit_window)
 	_fit_window()
 	_menu.chosen.connect(open_game)
@@ -49,6 +52,7 @@ func open_game(id: String) -> void:
 	_fit_window()
 	_game.exit_requested.connect(close_game)
 	add_child(_game)
+	_quality.set_playing(true)
 
 
 func close_game() -> void:
@@ -57,6 +61,7 @@ func close_game() -> void:
 	get_tree().paused = false
 	_game.queue_free()
 	_game = null
+	_quality.set_playing(false)
 	_fit_window()
 	_menu.process_mode = Node.PROCESS_MODE_INHERIT
 	_menu.refresh()

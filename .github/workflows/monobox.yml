@@ -1,0 +1,100 @@
+name: monobox
+
+on:
+  push:
+    branches: [main, dev]
+    paths: ["godot/**", ".github/workflows/monobox.yml"]
+  pull_request:
+    paths: ["godot/**", ".github/workflows/monobox.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: monobox-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GODOT: 4.8-stable
+  GODOT_URL: https://github.com/godotengine/godot/releases/download/4.8-stable
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot
+        run: |
+          curl -sSLfO "$GODOT_URL/Godot_v${GODOT}_linux.x86_64.zip"
+          curl -sSLfO "$GODOT_URL/SHA512-SUMS.txt"
+          grep "Godot_v${GODOT}_linux.x86_64.zip\$" SHA512-SUMS.txt | sha512sum -c -
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+      - run: godot --headless --path godot --import
+      - run: godot --headless --path godot -s tests/run.gd -- --part=${{ matrix.part }}/4
+
+  # Unsigned test builds. The Android one uses a throwaway debug key.
+  build:
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Get Godot and its export templates
+        run: |
+          curl -sSLfO "$GODOT_URL/SHA512-SUMS.txt"
+          for file in "Godot_v${GODOT}_linux.x86_64.zip" "Godot_v${GODOT}_export_templates.tpz"; do
+            curl -sSLfO "$GODOT_URL/$file"
+            grep " $file\$" SHA512-SUMS.txt | sha512sum -c -
+          done
+          unzip -q "Godot_v${GODOT}_linux.x86_64.zip"
+          sudo mv "Godot_v${GODOT}_linux.x86_64" /usr/local/bin/godot
+          dir="$HOME/.local/share/godot/export_templates/4.8.stable"
+          mkdir -p "$dir"
+          unzip -qj "Godot_v${GODOT}_export_templates.tpz" -d "$dir"
+          rm "Godot_v${GODOT}_export_templates.tpz"
+      - name: Point Godot at the Android tools
+        run: |
+          mkdir -p ~/.config/godot
+          keytool -genkeypair -keystore ~/debug.keystore -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          cat > ~/.config/godot/editor_settings-4.8.tres <<END
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME_17_X64"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          END
+      - name: Build
+        run: |
+          mkdir -p godot/build/{windows,linux,macos,android}
+          godot --headless --path godot --import
+          godot --headless --path godot --export-debug "Android APK" build/android/monobox.apk
+          godot --headless --path godot --export-release "Windows" build/windows/monobox.exe
+          godot --headless --path godot --export-release "Linux" build/linux/monobox.x86_64
+          godot --headless --path godot --export-release "macOS" build/macos/monobox.zip
+          ls -lR godot/build
+          test -s godot/build/android/monobox.apk
+          test -s godot/build/windows/monobox.exe
+          test -s godot/build/linux/monobox.x86_64
+          test -s godot/build/macos/monobox.zip
+      - name: Start the Linux build once
+        run: |
+          chmod +x godot/build/linux/monobox.x86_64
+          godot/build/linux/monobox.x86_64 --headless --quit-after 120 2>&1 | tee run.log
+          ! grep -E "SCRIPT ERROR|Failed to load" run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: monobox-test-builds
+          path: godot/build
+          retention-days: 14
