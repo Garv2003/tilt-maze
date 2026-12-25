@@ -33,7 +33,12 @@ const LIST := [
 	["swing_out", "Swing Out", "Tap", "Best %d"],
 	["brick_echo", "Brick Echo", "Tap", "Best %d"],
 	["dial_in", "Dial In", "Tap", "Best %d"],
+	["deep_line", "Deep Line", "Steer", "Best %d"],
 	["all_white", "All White", "Think", "Board %d"],
+	["tip_over", "Tip Over", "Think", "Level %d"],
+	["full_coat", "Full Coat", "Think", "Room %d"],
+	["snug_fit", "Snug Fit", "Think", "Box %d"],
+	["long_tail", "Long Tail", "Steer", "Best %d"],
 ]
 
 
