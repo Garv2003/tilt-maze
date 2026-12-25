@@ -15,6 +15,7 @@ On a PC, drag or use the arrow keys instead of tilting.
 | `shot.gd` | Pictures of a bot playing |
 | `ages.gd` | How long simulated players of 10, 20, 24 and 50 last |
 | `fun.gd` | Common reasons a game is dull: dead time, no rewards, skill that does not pay |
+| `ui.gd` | Are buttons big enough and named, and do focus and Back behave |
 | `speed.gd` | What each frame costs |
 | `listen.gd` | Loudness, clicks, tuning, and what a phone speaker can play |
 

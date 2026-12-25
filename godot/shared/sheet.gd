@@ -9,6 +9,8 @@ const EDGE := 24.0
 const WIDEST := 672.0
 const SLIDE := 60.0
 
+signal dismissed  ## a tap beside the tray, for those who want to close it
+
 var first: Button  # what Enter or a gamepad presses
 
 var _tray := PanelContainer.new()
@@ -23,6 +25,8 @@ static var hurry := false
 ## to let the end of a game sink in.
 func open(tint: Color, headline: String, wait := 0.0) -> void:
 	color = Color(0, 0, 0, 0.6)
+	accessibility_name = headline
+	get_viewport().gui_focus_changed.connect(_keep_focus)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var view := get_viewport_rect().size
 	var inset := Ui.insets(get_viewport())
@@ -59,6 +63,18 @@ func open(tint: Color, headline: String, wait := 0.0) -> void:
 		_put(rest)
 
 
+## Tab and the arrows stay inside while this is open.
+func _keep_focus(node: Control) -> void:
+	if first != null and is_inside_tree() and not is_queued_for_deletion() and not is_ancestor_of(node):
+		first.grab_focus.call_deferred()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		accept_event()
+		dismissed.emit()
+
+
 func _put(y: float) -> void:
 	_tray.offset_top = y
 	_tray.offset_bottom = y
@@ -75,7 +91,7 @@ func text(words: String, size: int, alpha := 1.0) -> Label:
 ## A line of buttons sharing the width. Each choice is [text, what to call].
 func buttons(choices: Array, kind := Ui.Kind.INK) -> void:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 14)
+	row.add_theme_constant_override("separation", 16)
 	_list.add_child(row)
 	for choice in choices:
 		var button := Ui.button(choice[0], kind)
@@ -91,13 +107,13 @@ func buttons(choices: Array, kind := Ui.Kind.INK) -> void:
 func switches(names: Array, across: int, changed: Callable) -> void:
 	var grid := GridContainer.new()
 	grid.columns = across
-	grid.add_theme_constant_override("h_separation", 14)
-	grid.add_theme_constant_override("v_separation", 14)
+	grid.add_theme_constant_override("h_separation", 16)
+	grid.add_theme_constant_override("v_separation", 16)
 	_list.add_child(grid)
 	var values: GDScript = Settings
 	for item in names:
 		var button := Ui.button(item[1])
-		button.custom_minimum_size = Vector2(0, 92)
+		button.custom_minimum_size = Vector2(0, Ui.TOUCH)
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var state := Ui.label("", 32)
@@ -108,6 +124,7 @@ func switches(names: Array, across: int, changed: Callable) -> void:
 		var show_state := func() -> void:
 			var on: bool = values.get(item[0])
 			state.text = "On" if on else "Off"
+			button.accessibility_name = "%s, %s" % [item[1], state.text]
 			state.add_theme_color_override("font_color", Color.WHITE if on else Color.BLACK)
 			Ui.style(button, Ui.Kind.DARK if on else Ui.Kind.INK)
 			for look in ["normal", "hover", "pressed"]:

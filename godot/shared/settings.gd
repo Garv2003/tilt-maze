@@ -20,7 +20,8 @@ static func load_once() -> void:
 	file.load(PATH)
 	sound = file.get_value("settings", "sound", sound)
 	vibration = file.get_value("settings", "vibration", vibration)
-	effects = file.get_value("settings", "effects", effects)
+	# People who asked their device for less motion get it here too.
+	effects = file.get_value("settings", "effects", DisplayServer.accessibility_should_reduce_animation() != 1)
 	use_tilt = file.get_value("settings", "use_tilt", use_tilt)
 	show_fps = file.get_value("settings", "show_fps", show_fps)
 	last_game = file.get_value("settings", "last_game", last_game)

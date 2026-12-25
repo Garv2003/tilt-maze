@@ -7,7 +7,8 @@ enum Kind { PLAIN, ACCENT, OUTLINE, DARK, INK }
 ## The one colour in a game, kept for the thing you control or chase. It is the
 ## colour of the tray the game sits in, set before the game opens.
 static var ACCENT := Color("ff8552")
-const DIM := Color(0.32, 0.32, 0.32)
+const DIM := Color(0.36, 0.36, 0.36)  # 3 to 1 on black, the least that can be seen well
+const TOUCH := 96.0  # least height of a button: 48 dp on a phone 360 dp wide
 
 
 static func label(text: String, size: int, alpha := 1.0) -> Label:

@@ -63,7 +63,7 @@ No image, font or sound files. Default font, few words. The kit turns capitals
 in titles, hints and panels into normal writing. For `hud.message.text` and
 text you draw yourself, write it that way: "Chain x3", not "CHAIN X3". No emoji or
 unusual symbols: the font may lack them. Text at least 24 px, touch targets at
-least 88 px where the board allows it.
+least 96 px (`Ui.TOUCH`) where the board allows it.
 
 2D: draw inside `hud.area()` or `hud.fit()`, worked out again every frame. The
 canvas is 720 to 960 wide and 1280 to 1600 high. 3D: `KEEP_WIDTH` camera, and

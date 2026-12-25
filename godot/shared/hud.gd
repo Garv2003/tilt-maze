@@ -29,10 +29,11 @@ var _root := Control.new()
 var _sfx := Sfx.new()
 var _fx := Fx.new()
 var _fps := Ui.label("", 20, 0.5)
-var _pause_button := Ui.button("II", Ui.Kind.OUTLINE)
+var _pause_button := Ui.button("", Ui.Kind.OUTLINE)
 var _panel: Sheet
 var _how := ""  # the first hint, shown again on pause
 var _panel_wait := 0.0
+var _paused := false  # the open panel is only a pause
 var _hint_left := 0.0
 var _inset := Rect2()  # kept, because asking a phone for it is slow
 var _title_seen := ""
@@ -57,7 +58,14 @@ func _init() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_root)
 
-	_pause_button.custom_minimum_size = Vector2(88, 88)
+	_pause_button.custom_minimum_size = Vector2(Ui.TOUCH, Ui.TOUCH)
+	_pause_button.accessibility_name = "Pause"
+	for x in [33.0, 53.0]:
+		var bar := ColorRect.new()
+		bar.position = Vector2(x, 32)
+		bar.size = Vector2(10, 32)
+		bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_pause_button.add_child(bar)
 	_pause_button.position = Vector2(24, 40)
 	_pause_button.focus_mode = Control.FOCUS_NONE
 	_pause_button.pressed.connect(pause)
@@ -181,6 +189,8 @@ func pause() -> void:
 	if _panel != null:
 		return
 	_open_panel("PAUSED", "", _how, [["RESUME", Callable()], ["RESTART", retry.emit]], 0.0, true)
+	_paused = true
+	_panel.dismissed.connect(_choose.bind(Callable()))
 	get_tree().paused = true
 
 
@@ -203,7 +213,7 @@ func _open_panel(headline: String, big: String, detail: String, choices: Array, 
 	_panel.buttons([ready_choices[0]], Ui.Kind.DARK)
 	_panel.buttons(ready_choices.slice(1))
 	if switches:
-		_panel.switches([["sound", "Sound"], ["vibration", "Buzz"]], 2, play.bind("tap"))
+		_panel.switches([["sound", "Sound"], ["vibration", "Vibration"]], 2, play.bind("tap"))
 	# Ready for Enter or a gamepad, with the outline hidden until keys are used.
 	_panel.first.grab_focus(true)
 
@@ -219,6 +229,7 @@ func _choose(action: Callable) -> void:
 
 func _close_panel(reset_fx: bool) -> void:
 	get_tree().paused = false
+	_paused = false
 	if _panel != null:
 		_panel.queue_free()
 		_panel = null
@@ -232,10 +243,13 @@ func _input(event: InputEvent) -> void:
 		go_back()
 
 
-## Android back or Escape: pause first, then leave.
+## Android back or Escape: pauses, and pressed again goes on playing, so nobody
+## loses a run by accident. After the end it leads to the menu.
 func go_back() -> void:
 	if _panel == null:
 		pause()
+	elif _paused:
+		_choose(Callable())
 	else:
 		play("back")
 		_close_panel(true)

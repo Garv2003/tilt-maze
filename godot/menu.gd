@@ -39,6 +39,7 @@ var _parts := {}  # category: {tray, grid, more}
 var _bests := {}  # id: the label under its card
 var _opener: Button
 var _settings: Sheet
+var _options := Ui.button("Settings", Ui.Kind.OUTLINE)
 var _sfx := Sfx.new()
 
 
@@ -64,8 +65,8 @@ func _ready() -> void:
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	top.add_child(name_label)
-	var options := Ui.button("Settings", Ui.Kind.OUTLINE)
-	options.custom_minimum_size = Vector2(190, 88)
+	var options := _options
+	options.custom_minimum_size = Vector2(190, Ui.TOUCH)
 	options.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	options.pressed.connect(_open_settings)
 	top.add_child(options)
@@ -94,6 +95,7 @@ func _space(height: float) -> void:
 ## The next thing to play, big enough to hit without looking.
 func _make_hero() -> void:
 	_list.add_child(_hero)
+	_hero.custom_minimum_size.x = TRAY
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 24)
 	_hero.add_child(row)
@@ -138,24 +140,26 @@ func _fits(entry: Array, filter: int) -> bool:
 
 func _make_filters() -> void:
 	var row := _chips
-	row.add_theme_constant_override("separation", 10)
+	row.add_theme_constant_override("separation", 16)
 	_list.add_child(row)
 	var chips: Array[Button] = []
 	for i in FILTERS.size():
 		if not Registry.LIST.any(func(entry: Array) -> bool: return _fits(entry, i)):
 			continue
 		var chip := Ui.button(FILTERS[i][0], Ui.Kind.PLAIN if i == _filter else Ui.Kind.OUTLINE)
-		chip.custom_minimum_size = Vector2(158, 88)
+		chip.custom_minimum_size = Vector2(156, Ui.TOUCH)
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		chip.add_theme_font_size_override("font_size", 30)
 		chip.mouse_filter = Control.MOUSE_FILTER_PASS
 		row.add_child(chip)
 		chips.append(chip)
+		chip.accessibility_name = FILTERS[i][0] + (", chosen" if i == _filter else "")
 		chip.pressed.connect(func() -> void:
 			_filter = i
 			_sfx.play("tap")
 			for other in chips:
 				Ui.style(other, Ui.Kind.PLAIN if other == chip else Ui.Kind.OUTLINE)
+				other.accessibility_name = other.text + (", chosen" if other == chip else "")
 			_fill_all())
 
 
@@ -170,7 +174,7 @@ func _tray(group: String) -> void:
 	inside.add_theme_constant_override("separation", 6)
 	tray.add_child(inside)
 	var head := HBoxContainer.new()
-	head.custom_minimum_size.y = 88
+	head.custom_minimum_size.y = Ui.TOUCH + 8.0
 	inside.add_child(head)
 	var title := Ui.label(group, 48)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -178,7 +182,7 @@ func _tray(group: String) -> void:
 	title.add_theme_color_override("font_color", Color.BLACK)
 	head.add_child(title)
 	var more := Ui.button("", Ui.Kind.INK)
-	more.custom_minimum_size = Vector2(170, 76)
+	more.custom_minimum_size = Vector2(170, Ui.TOUCH)
 	more.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	more.add_theme_font_size_override("font_size", 28)
 	more.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -222,6 +226,7 @@ func _fill(group: String, saved: Dictionary) -> void:
 	part.more.visible = fitting.size() > FEW
 	var open: bool = _open.get(group, false)
 	part.more.text = "Show less" if open else "All %d" % fitting.size()
+	part.more.accessibility_name = "%s %s games" % ["Show fewer" if open else "Show all %d" % fitting.size(), group]
 	for entry in fitting if open else fitting.slice(0, FEW):
 		part.grid.add_child(_card(entry))
 		_show_best(entry[0], saved)
@@ -229,7 +234,7 @@ func _fill(group: String, saved: Dictionary) -> void:
 
 func _card(entry: Array) -> Button:
 	var card := Button.new()
-	card.custom_minimum_size = Vector2(PICTURE, PICTURE + 74)
+	card.custom_minimum_size = Vector2(PICTURE, PICTURE + 80)
 	card.mouse_filter = Control.MOUSE_FILTER_PASS  # lets a drag scroll the list
 	for state in ["normal", "hover", "pressed"]:
 		card.add_theme_stylebox_override(state, StyleBoxEmpty.new())
@@ -257,7 +262,7 @@ func _card(entry: Array) -> Button:
 	if ResourceLoader.exists(Registry.thumb_path(entry[0])):
 		picture.texture = load(Registry.thumb_path(entry[0]))
 	var lines: Array[Label] = []
-	for spec in [[entry[1], 28, PICTURE + 2, 1.0], ["", 25, PICTURE + 34, 0.72]]:
+	for spec in [[entry[1], 30, PICTURE + 2, 1.0], ["", 28, PICTURE + 37, 0.75]]:
 		var line := Ui.label(spec[0], spec[1])
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		line.position = Vector2(0, spec[2])
@@ -275,15 +280,17 @@ func _fit() -> void:
 	_scroll.offset_bottom = -inset.size.y
 	var width := get_viewport().get_visible_rect().size.x - MARGIN * 2
 	_trays.columns = clampi(int((width + 22) / (TRAY + 22)), 1, 4)
-	_chips.size_flags_horizontal = Control.SIZE_FILL if _trays.columns == 1 else Control.SIZE_SHRINK_BEGIN
+	for part: Control in [_hero, _chips]:
+		part.size_flags_horizontal = Control.SIZE_FILL if _trays.columns == 1 else Control.SIZE_SHRINK_BEGIN
 
 
 func _best_text(id: String, saved: Dictionary) -> String:
-	return Registry.entry(id)[3] % saved[id] if saved.get(id, 0) > 0 else "Not played"
+	return Registry.entry(id)[3] % saved[id] if saved.get(id, 0) > 0 else "New"
 
 
 func _show_best(id: String, saved: Dictionary) -> void:
 	_bests[id].text = _best_text(id, saved)
+	_bests[id].get_parent().accessibility_name = "%s, %s" % [Registry.entry(id)[1], _bests[id].text]
 
 
 func refresh() -> void:
@@ -295,7 +302,7 @@ func refresh() -> void:
 	_hero.add_theme_stylebox_override("panel", _tray_box(entry[2], PAD))
 	_hero_picture.texture = load(Registry.thumb_path(_hero_id))
 	_hero_name.text = entry[1]
-	_hero_best.text = _best_text(_hero_id, saved)
+	_hero_best.text = _best_text(_hero_id, saved) if Settings.last_game != "" else "Start here"
 	if is_instance_valid(_opener) and _opener.is_inside_tree():
 		_opener.grab_focus.call_deferred(true)
 
@@ -326,6 +333,7 @@ func _open_settings() -> void:
 	_settings.open(Color.WHITE, "Settings")
 	_settings.switches(TOGGLES, 1, _sfx.play.bind("tap"))
 	_settings.buttons([["Done", close_settings]], Ui.Kind.DARK)
+	_settings.dismissed.connect(close_settings)
 	_settings.first.grab_focus(true)
 
 
@@ -336,4 +344,5 @@ func close_settings() -> bool:
 	_sfx.play("back")
 	_settings.queue_free()
 	_settings = null
+	_options.grab_focus(true)
 	return true
