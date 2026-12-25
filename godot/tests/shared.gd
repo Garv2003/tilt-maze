@@ -20,6 +20,7 @@ func run(t: RefCounted) -> void:
 	t.check(Ui.sentence("TAP TO SWAP") == "Tap to swap", "capitals are softened")
 	t.check(Ui.sentence("3.7 SECONDS") == "3.7 seconds", "numbers are kept")
 	t.check(Ui.sentence("CHAIN x3") == "Chain x3", "mostly capitals are softened")
+	t.check(Ui.name_case("HOLE 1 OF 9") == "Hole 1 of 9", "small words stay small")
 	t.check(Ui.name_case("BLOCK DROP") == "Block Drop", "names keep their capitals")
 	var seen := {}
 	for entry in Registry.LIST:
