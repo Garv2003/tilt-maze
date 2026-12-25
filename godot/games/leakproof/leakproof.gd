@@ -83,6 +83,8 @@ func deal(number: int) -> void:
 	locked.resize(tiles.size())
 	locked.fill(false)
 	par = 0
+	# Many pipes start right, so the number of turns climbs slowly from board 4.
+	var climb := clampf((level - 4) / 26.0, 0.0, 1.0)
 	for i in tiles.size():
 		var tile := text[i / size.x * size.x + size.x - 1 - i % size.x if mirror else i].hex_to_int()
 		if mirror:
@@ -90,8 +92,7 @@ func deal(number: int) -> void:
 		# A straight pipe looks the same after two turns.
 		var ways := 2 if tile in [5, 10] else 4
 		needs[i] = rng.randi_range(0, ways - 1) if level > 3 else int(rng.randf() < 0.55)
-		# Some pipes start right, or big boards would be a chore.
-		if (level <= 3 and i == source) or rng.randf() < (0.45 if level in range(4, 9) else 0.2):
+		if (level <= 3 and i == source) or rng.randf() < (0.2 if level <= 3 else lerpf(0.7, 0.25, climb)):
 			needs[i] = 0
 		par += needs[i]
 		for back in 4 - needs[i]:

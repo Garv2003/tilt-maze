@@ -51,6 +51,16 @@ func run(t: RefCounted) -> void:
 		game.slide(block, 99)
 		t.check(game.places[block] == range.y, "a block stops at the first thing in its way")
 		game.undo()
+	for number in [5, 20, 60, 90, 91]:
+		game.deal(number)
+		for turn in 30:
+			var block: int = turn * 7 % game.letters.size()
+			game.slide(block, 0 if turn % 2 else 5)
+		var presses := 0
+		while not game.won and presses < 80:
+			game.hint()
+			presses += 1
+		t.check(game.won, "level %d can be finished with hints" % number)
 	game.deal(20)
 	_drag_first(game, t)
 	game.free()

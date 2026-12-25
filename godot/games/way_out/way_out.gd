@@ -24,12 +24,15 @@ var lines: Array[int] = []
 var long: Array[int] = []
 var walls: Array[Vector2i] = []
 var won := false
+var hinted := false
 
 var hud := Hud.new()
 
 var _levels: Array = JSON.parse_string(FileAccess.get_file_as_string("res://games/way_out/levels.json"))
 ## Undo list: [block, place it came from]. Its length is the move count.
 var _trail: Array = []
+## Where every block stands before each step of the answer.
+var _path: Array = []
 var _shown: Array[float] = []  # places as drawn; they chase the real ones
 var _ending := -1.0
 var _finger := -1
@@ -44,6 +47,7 @@ var _moving := true
 var _knocked := false
 var _box := StyleBoxFlat.new()
 var _undo := _make_button("Undo", undo)
+var _hint := _make_button("Hint", hint)
 var _reset := _make_button("Start over", restart)
 
 
@@ -93,9 +97,15 @@ func deal(number: int) -> void:
 	if mirror:
 		answer = _mirrored_answer()
 	par = steps(answer).size()
+	_path = [places.duplicate()]
+	for step in steps(answer):
+		var after: Array = _path[-1].duplicate()
+		after[letters.find(step[0])] += step[1]
+		_path.append(after)
 	_shown.assign(places)
 	_trail.clear()
 	won = false
+	hinted = false
 	_ending = -1.0
 	_let_go()
 	_cursor = _cell(letters.find("A"))
@@ -187,6 +197,24 @@ func undo() -> void:
 	_count()
 
 
+## Makes the next right move. Off the known way, it first goes back to the
+## last place that was on it; the start always is.
+func hint() -> void:
+	if won:
+		return
+	hinted = true
+	var at := _path.rfind(places)
+	if at >= 0:
+		var step: Array = steps(answer)[at]
+		var block := letters.find(step[0])
+		_let_go()
+		slide(block, places[block] + step[1])
+		return
+	while _path.rfind(places) < 0 and not _trail.is_empty():
+		undo()
+	hud.show_hint("BACK ON TRACK. HINT SHOWS THE NEXT MOVE", 4.0)
+
+
 func _count() -> void:
 	hud.message.text = "%d move%s" % [moves(), "" if moves() == 1 else "s"]
 
@@ -218,7 +246,7 @@ func advance(delta: float) -> void:
 	if _ending > 0.0:
 		_ending -= delta
 		if _ending <= 0.0:
-			var headline := "PERFECT" if moves() <= par else "GREAT" if moves() <= par * 1.4 + 1 else "SOLVED"
+			var headline := "SOLVED WITH HINTS" if hinted else "PERFECT" if moves() <= par else "GREAT" if moves() <= par * 1.4 + 1 else "SOLVED"
 			hud.cleared(level, headline, "%d MOVES     GOAL %d" % [moves(), par])
 
 
@@ -229,11 +257,11 @@ func _process(delta: float) -> void:
 
 func refresh() -> void:
 	var room := hud.area()
-	var half := (minf(room.size.x, 700.0) - 16.0) / 2.0
-	_undo.position = Vector2(room.get_center().x - half - 8.0, room.end.y - BAR)
-	_reset.position = Vector2(room.get_center().x + 8.0, room.end.y - BAR)
-	_undo.size = Vector2(half, BAR)
-	_reset.size = _undo.size
+	var third := (minf(room.size.x, 700.0) - 28.0) / 3.0
+	for i in 3:
+		var button: Button = [_undo, _hint, _reset][i]
+		button.size = Vector2(third, BAR)
+		button.position = Vector2(room.get_center().x + (i - 1.5) * (third + 14.0) + 7.0, room.end.y - BAR)
 	room.size.y -= BAR + 16.0
 	# Room for the arrows above the gap.
 	room = room.grow_side(SIDE_TOP, -44.0)
@@ -259,6 +287,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_drag(event.position)
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_Z, KEY_BACKSPACE]:
 		undo()
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_H:
+		hint()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_R:
 		restart()
 	elif event.is_action_pressed("ui_accept"):
