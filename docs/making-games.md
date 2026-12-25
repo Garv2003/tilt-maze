@@ -39,6 +39,8 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   with lobby, computer players, points and the end. `not_me` is the example.
 - `board_duel.gd` with `mind.gd`: turn-based boards for two, or one against the
   computer. `four_fall` is the example.
+- `duel.gd`: two people in real time, half the screen each, or one against a
+  ladder of rivals. `face_off` is the example.
 - `cards.gd`: decks and how cards are drawn. `patience` is the example.
 
 If the kit lacks something, keep a small private version in your own folder and

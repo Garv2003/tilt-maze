@@ -69,6 +69,11 @@ const LIST := [
 	["twenty_ones", "Twenty Ones", "Cards", "Best %d"],
 	["up_down", "Up Down", "Cards", "Best %d"],
 	["pocket_dice", "Pocket Dice", "Cards", "Best %d"],
+	["push_over", "Push Over", "Versus", "Beat rival %d", [1, 2]],
+	["walled_in", "Walled In", "Versus", "Beat rival %d", [1, 2]],
+	["face_off", "Face Off", "Versus", "Beat rival %d", [1, 2]],
+	["hair_trigger", "Hair Trigger", "Versus", "Beat rival %d", [1, 2]],
+	["drift_ring", "Drift Ring", "Tap", "Best %d", [1, 2]],
 	["not_me", "Not Me", "Together", "Won %d", [1, 4]],
 ]
 
