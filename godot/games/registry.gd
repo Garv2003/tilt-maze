@@ -43,6 +43,11 @@ const LIST := [
 	["tip_over", "Tip Over", "Think", "Level %d"],
 	["full_coat", "Full Coat", "Think", "Room %d"],
 	["snug_fit", "Snug Fit", "Think", "Box %d"],
+	["safe_steps", "Safe Steps", "Think", "Board %d"],
+	["way_out", "Way Out", "Think", "Level %d"],
+	["black_ice", "Black Ice", "Think", "Level %d"],
+	["leakproof", "Leakproof", "Think", "Board %d"],
+	["shove", "Shove", "Think", "Level %d"],
 	["long_tail", "Long Tail", "Steer", "Best %d"],
 ]
 
