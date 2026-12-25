@@ -1,5 +1,5 @@
 {
-  "name": "tilt-maze",
+  "name": "monobox",
   "version": "1.0.1",
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {

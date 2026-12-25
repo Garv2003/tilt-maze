@@ -1,4 +1,4 @@
-# Tilt Maze
+# Tilt Maze (the original React Native app)
 
 A gravity-driven marble game for Android and iOS. Lean the device and the
 marble rolls; reach the ring without dropping into a pit. One hundred levels in ten worlds, with
