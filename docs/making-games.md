@@ -40,6 +40,8 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
 - `card_table.gd`: a table for card games: sliding cards, big buttons, a key
   cursor, and hands only their owner may see. `people.gd`: `pass.gd` for one to
   four people with computers in the empty chairs. `change_suit` is the example.
+- `joined.gd`: shapes made of joined squares, drawn as one piece. `signs.gd`:
+  six signs that differ by outline, for sorting games. `right_door` uses both.
 - `mascot.gd`: the smiling box, with moods. Pop-ups show it by themselves.
 - `crew.gd`: on top of `seats.gd`, for people on the same side: shared lives and
   score, or two against two. `crossroads` is the example.

@@ -23,7 +23,7 @@ const GROUPS := {
 const CALM := ["Classics", "Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
 ## Games in those categories that never stand still, so they always run at full rate.
 const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker",
-	"through_gap", "over_net", "spot_kick", "drop_and_double", "quick_piles"]
+	"through_gap", "over_net", "spot_kick", "drop_and_double", "quick_piles", "row_drop"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -31,6 +31,7 @@ const LIST := [
 	["hand_cricket", "Hand Cricket", "Classics", "Beat rival %d", [1, 2]],
 	["ludo", "Ludo", "Classics", "Won %d", [1, 4]],
 	["snakes_ladders", "Snake Ladder", "Classics", "Won %d", [1, 4]],
+	["row_drop", "Row Drop", "Classics", "Best %d"],
 	["chess", "Chess", "Classics", "Beat level %d", [1, 2]],
 	["munch_maze", "Munch Maze", "Classics", "Best %d"],
 	["stone_paper", "Stone Paper", "Classics", "Beat rival %d", [1, 2]],
@@ -79,6 +80,7 @@ const LIST := [
 	["island_hop", "Island Hop", "Numbers", "Map %d"],
 	["six_pack", "Six Pack", "Numbers", "Board %d"],
 	["drop_and_double", "Drop Double", "Numbers", "Best %d"],
+	["one_crown", "One Crown", "Numbers", "Board %d"],
 	["flip_side", "Flip Side", "Versus", "Beat level %d", [1, 2]],
 	["four_fall", "Four Fall", "Versus", "Beat level %d", [1, 2]],
 	["fenced_in", "Fenced In", "Versus", "Beat level %d", [1, 2]],
@@ -118,6 +120,10 @@ const LIST := [
 	["turntable", "Turntable", "Think", "Best %d"],
 	["one_more_room", "One More", "Think", "Best %d"],
 	["pour_over", "Pour Over", "Think", "Tray %d"],
+	["arrow_tangle", "Arrow Tangle", "Think", "Level %d"],
+	["right_door", "Right Door", "Think", "Level %d"],
+	["picture_belt", "Picture Belt", "Think", "Level %d"],
+	["bus_queue", "Bus Queue", "Think", "Level %d"],
 	["odd_shape", "Odd Shape", "Tap", "Best %d"],
 	["two_flippers", "Two Flippers", "Tap", "Best %d"],
 	["soft_landing", "Soft Land", "Tap", "Best %d"],
