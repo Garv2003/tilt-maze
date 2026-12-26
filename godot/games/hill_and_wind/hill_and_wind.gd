@@ -377,7 +377,9 @@ func _draw() -> void:
 			Shapes.disc(self, shell, SHELL + 4.0, Color.BLACK)
 			Shapes.disc(self, shell, SHELL, Ui.ACCENT if turn == 0 else Color.WHITE)
 	if _boom > 0.0:
-		Shapes.ring(self, _boom_at, CRATER * (1.4 - _boom * 0.6), maxf(0.1, _boom * 0.5), Color.WHITE)
+		# Not Shapes.ring: it paints a new picture for every new thickness.
+		var wide := CRATER * (1.4 - _boom * 0.6)
+		draw_arc(_boom_at, wide * (1.0 - _boom * 0.25), 0.0, TAU, 40, Color.WHITE, wide * maxf(0.1, _boom * 0.5))
 	draw_set_transform(Vector2.ZERO)
 
 

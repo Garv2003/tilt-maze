@@ -22,8 +22,8 @@ const LEAST := 0.1
 const GRAB := 1.5  # how near a finger has to be to a disc
 const GAP := 0.95  # half of it, at first
 const WIDEST := 1.9
-const PATIENCE := 20.0  # seconds before the gap begins to grow
-const LONGEST := 60.0  # after this, fewer discs wins
+const PATIENCE := 10.0  # seconds before the gap begins to grow
+const LONGEST := 40.0  # after this, fewer discs wins
 const REST := 1.3
 const FIELD := Vector2(660, 960)
 
@@ -41,6 +41,7 @@ var _table := Node2D.new()
 var _spare := 0.0
 var _winner := -1
 var _think := 1.0
+var _mood := 1.0  # the rival is slower in some rounds than in others
 var _plan: Array = []  # what the rival is about to fling: [disc, shot]
 var _picked: Array[int] = [-1, -1]  # by keys
 var _turned: Array[float] = [0.0, 0.0]
@@ -83,6 +84,7 @@ func _new_round() -> void:
 	_spare = 0.0
 	_winner = -1
 	_think = 1.4
+	_mood = rng.randf_range(0.65, 1.5)
 	_plan = []
 	_picked = [-1, -1]
 	_seen = 0.0
@@ -91,7 +93,7 @@ func _new_round() -> void:
 
 ## Half the width of the gap. It grows, so no round lasts for ever.
 func gap() -> float:
-	return lerpf(GAP, WIDEST, clampf((clock - PATIENCE) / 25.0, 0.0, 1.0))
+	return lerpf(GAP, WIDEST, clampf((clock - PATIENCE) / 18.0, 0.0, 1.0))
 
 
 func side_of(disc: int) -> int:
@@ -244,7 +246,7 @@ func _rival(delta: float) -> void:
 		if not hold.is_empty() and side_of(_plan[0]) == 1:
 			fling(_plan[0], _plan[1])
 		_plan = []
-		_think = lerpf(1.2, 0.3, skill) * rng.randf_range(0.7, 1.3)
+		_think = lerpf(1.1, 0.66, skill) * _mood * rng.randf_range(0.7, 1.3)
 		return
 	var mine: Array = range(discs.at.size()).filter(func(i: int) -> bool:
 		return side_of(i) == 1 and discs.velocity[i].length() < 3.0)
@@ -255,7 +257,7 @@ func _rival(delta: float) -> void:
 		var free := mine.filter(func(i: int) -> bool: return not blocked(i))
 		if not free.is_empty():
 			pick = free[rng.randi_range(0, free.size() - 1)]
-	var shot := shot_for(pick).rotated(rng.randfn() * lerpf(0.17, 0.03, skill)) * rng.randf_range(0.85, 1.15)
+	var shot := shot_for(pick).rotated(rng.randfn() * lerpf(0.17, 0.05, skill)) * rng.randf_range(0.85, 1.15)
 	_plan = [pick, shot]
 	grab(1, pick, -9)
 	if holds.has(-9):

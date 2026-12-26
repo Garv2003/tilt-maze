@@ -66,16 +66,27 @@ static func _picture(corner: float, thick: float) -> Texture2D:
 		return _made[key]
 	var far := HALF - MARGIN
 	var bend := far * corner
-	var image := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
-	for y in SIZE:
-		for x in SIZE:
+	# One quarter is worked out and mirrored, so a new shape costs no visible pause.
+	var part := int(HALF)
+	var quarter := Image.create_empty(part, part, false, Image.FORMAT_RGBA8)
+	for y in part:
+		for x in part:
 			var off := (Vector2(x + 0.5, y + 0.5) - Vector2(HALF, HALF)).abs() - Vector2(far - bend, far - bend)
 			# Distance to the edge, negative inside.
 			var edge := off.max(Vector2.ZERO).length() + minf(maxf(off.x, off.y), 0.0) - bend
 			var alpha := clampf(0.5 - edge, 0.0, 1.0)
 			if thick < 1.0:
 				alpha = minf(alpha, clampf(edge + far * thick + 0.5, 0.0, 1.0))
-			image.set_pixel(x, y, Color(1, 1, 1, alpha))
+			quarter.set_pixel(x, y, Color(1, 1, 1, alpha))
+	var image := Image.create_empty(SIZE, SIZE, false, Image.FORMAT_RGBA8)
+	var whole := Rect2i(0, 0, part, part)
+	image.blit_rect(quarter, whole, Vector2i.ZERO)
+	quarter.flip_x()
+	image.blit_rect(quarter, whole, Vector2i(part, 0))
+	quarter.flip_y()
+	image.blit_rect(quarter, whole, Vector2i(part, part))
+	quarter.flip_x()
+	image.blit_rect(quarter, whole, Vector2i(0, part))
 	image.generate_mipmaps()
 	_made[key] = ImageTexture.create_from_image(image)
 	return _made[key]

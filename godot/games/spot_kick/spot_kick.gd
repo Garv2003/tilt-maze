@@ -54,6 +54,8 @@ var _camera := Camera3D.new()
 var _runner := Figure.new()
 var _keeper := Figure.new()
 var _ball: MeshInstance3D
+var _skins: Array[StandardMaterial3D] = []  # of the ball: edge and white
+var _patches: Array[MeshInstance3D] = []
 var _mark: MeshInstance3D
 var _net: Array[MeshInstance3D] = []
 var _tints: Array[StandardMaterial3D] = []
@@ -93,14 +95,17 @@ func _build() -> void:
 	_tints = [Ui.lit(Ui.ACCENT), Ui.lit(Color.WHITE)]
 	add_child(_runner)
 	add_child(_keeper)
-	_ball = Ui.ball(BALL, white)
-	var rim := Ui.paint(Color.BLACK)
+	_skins = [Ui.paint(Color.BLACK), Ui.paint(Color.WHITE)]
+	_skins[1].render_priority = 1
+	_ball = Ui.ball(BALL, _skins[1])
+	var rim := _skins[0]
 	rim.cull_mode = BaseMaterial3D.CULL_FRONT
 	_ball.add_child(Ui.ball(BALL * 1.25, rim))
 	for way: Vector3 in [Vector3.UP, Vector3.LEFT, Vector3.BACK, Vector3.RIGHT, Vector3.FORWARD]:
 		var patch := Ui.ball(0.07, Ui.paint(Color.BLACK))
 		patch.position = way * BALL * 0.75
 		_ball.add_child(patch)
+		_patches.append(patch)
 	add_child(_ball)
 	_mark = MeshInstance3D.new()
 	var torus := TorusMesh.new()
@@ -419,6 +424,12 @@ func _look() -> void:
 	var behind := kicker == 1 and not duel.two
 	for line in _net:
 		line.visible = not behind
+	# From behind the goal the ball would pass behind the bar: draw it on top.
+	if _skins[0].no_depth_test != behind:
+		for skin in _skins:
+			skin.no_depth_test = behind
+		for patch in _patches:
+			patch.visible = not behind
 	if behind:
 		# From far and high, so the kicker shows above the bar and is not tiny.
 		_camera.position = Vector3(0, 8.7, -15.6)
@@ -428,5 +439,5 @@ func _look() -> void:
 	else:
 		_camera.position = Vector3(0, 5.6, 17.5)
 		_camera.fov = rad_to_deg(2.0 * atan(0.222 * tall))
-		_camera.v_offset = 1.7 if kicker == 1 else 0.0
+		_camera.v_offset = 1.9 if kicker == 1 else -1.35
 		_camera.look_at(Vector3(0, 1.0, 3.2), Vector3.DOWN if kicker == 1 else Vector3.UP)
