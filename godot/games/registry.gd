@@ -23,7 +23,8 @@ const GROUPS := {
 const CALM := ["Classics", "Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
 ## Games in those categories that never stand still, so they always run at full rate.
 const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker",
-	"through_gap", "over_net", "spot_kick", "drop_and_double", "quick_piles", "row_drop"]
+	"through_gap", "over_net", "spot_kick", "drop_and_double", "quick_piles", "row_drop",
+	"short_lines", "stand_guard"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -67,6 +68,7 @@ const LIST := [
 	["last_stone", "Last Stone", "Aim", "Beat rival %d", [1, 2]],
 	["thread_pair", "Thread Pair", "Aim", "Beat rival %d", [1, 2]],
 	["hill_and_wind", "Hill & Wind", "Aim", "Beat rival %d", [1, 2]],
+	["catch_rain", "Catch Rain", "Aim", "Best %d"],
 	["all_white", "All White", "Think", "Board %d"],
 	["tip_over", "Tip Over", "Think", "Level %d"],
 	["full_coat", "Full Coat", "Think", "Room %d"],
@@ -129,11 +131,15 @@ const LIST := [
 	["right_door", "Right Door", "Think", "Level %d"],
 	["picture_belt", "Picture Belt", "Think", "Level %d"],
 	["bus_queue", "Bus Queue", "Think", "Level %d"],
+	["short_lines", "Short Lines", "Think", "Best %d"],
+	["stand_guard", "Stand Guard", "Think", "Best %d"],
 	["odd_shape", "Odd Shape", "Tap", "Best %d"],
 	["two_flippers", "Two Flippers", "Tap", "Best %d"],
 	["soft_landing", "Soft Land", "Tap", "Best %d"],
 	["heavy_feather", "Feather", "Tap", "Best %d"],
 	["swing_load", "Swing Load", "Tap", "Best %d"],
+	["lift_duty", "Lift Duty", "Tap", "Best %d"],
+	["keep_them_up", "Keep Them Up", "Tap", "Best %d"],
 	["not_me", "Not Me", "Together", "Won %d", [1, 4]],
 	["which_me", "Which Me", "Together", "Won %d", [1, 4]],
 	["here_cat", "Here, Cat", "Together", "Won %d", [1, 4]],
