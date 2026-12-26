@@ -12,7 +12,7 @@ extends RefCounted
 
 const LEVELS := [
 	{"depth": 1, "nodes": 300, "slip": 0.3, "spread": 12},
-	{"depth": 2, "nodes": 900, "slip": 0.1, "spread": 6},
+	{"depth": 3, "nodes": 900, "slip": 0.21, "spread": 6},
 	{"depth": 8, "nodes": 3500, "slip": 0.0, "spread": 1},
 ]
 const SIZE := 7
