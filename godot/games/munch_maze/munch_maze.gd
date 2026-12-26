@@ -22,6 +22,9 @@ const TREAT := 25
 const TREAT_TIME := 10.0
 const CLOSE := 1.05  # cells: getting away from this near is worth a little
 const ESCAPE := 3
+const LAST := 0.12  # share of the crumbs left when the mouse smells them
+const SWEEP := 6  # crumbs that sweep themselves up at the very end
+const HURRY := 1.3  # and how much faster it runs then
 const STEPS := 40  # crumbs between two small cheers
 const CHEER := 5
 const AWAY := 4.0  # seconds before a tipped robot is back
@@ -132,7 +135,7 @@ func _place() -> void:
 	robots.clear()
 	var count := 2 if level == 1 else 3 if level < 4 else 4
 	for i in count:
-		_send((i + level - 1) % 4 as Mind, 1.0 + i * 2.5)
+		_send((i + level - 1) % 4 as Mind, 1.0 + i * (12.0 if level == 1 else 2.5))
 	phase = Phase.READY
 
 
@@ -146,11 +149,18 @@ func _send(mind: Mind, wait: float) -> void:
 
 ## Up to nearly as fast as the mouse, never faster except when rushing.
 func robot_pace() -> float:
-	return PACE * minf(0.95, 0.7 + 0.03 * level)
+	# In the first maze they ease off after every try lost.
+	var ease_off := 0.07 * (LIVES - lives) if level == 1 else 0.0
+	return PACE * (minf(0.95, 0.5 + 0.08 * level) - ease_off)
 
 
 func bold_time() -> float:
-	return maxf(3.0, 7.0 - level * 0.4)
+	return maxf(3.0, 9.0 - level * 0.8)
+
+
+## Few crumbs are left: they light up and the mouse hurries, so the end never drags.
+func nearly() -> bool:
+	return crumbs.size() <= _all * LAST
 
 
 ## The mouse sets off with the first turn and keeps the last one in mind.
@@ -171,7 +181,7 @@ func advance(delta: float) -> void:
 	_clock += delta
 	match phase:
 		Phase.PLAY:
-			_run_mouse(delta * PACE)
+			_run_mouse(delta * PACE * (HURRY if nearly() else 1.0))
 			if phase == Phase.PLAY:
 				_run_robots(delta)
 				_meet()
@@ -232,8 +242,12 @@ func _add(points: int, big := true) -> void:
 
 func _eat(place: Vector2i) -> void:
 	var cell := place / 2
+	var before := nearly()
 	if crumbs.erase(place):
 		_add(1, false)
+		if nearly() and not before:
+			hud.play("open", 1.3)
+			hud.show_hint("NEARLY CLEAN, FASTER NOW", 3.0)
 		_food.queue_redraw()
 		if (_all - crumbs.size()) % STEPS == 0 and not crumbs.is_empty():
 			_add(CHEER)
@@ -259,8 +273,14 @@ func _eat(place: Vector2i) -> void:
 		_add(TREAT)
 		hud.play("great", 1.2)
 		hud.burst(_screen(Vector2(DOCK)), Ui.ACCENT, 18)
-	if crumbs.is_empty() and cheese.is_empty():
-		_add(20)
+	# Hunting for the last few is no fun and gets people caught.
+	if crumbs.size() <= SWEEP:
+		for left in crumbs:
+			hud.burst(_screen(Vector2(left) / 2.0), Ui.ACCENT, 6)
+		_add(20 + crumbs.size() + CHEESE * cheese.size())
+		crumbs.clear()
+		cheese.clear()
+		_food.queue_redraw()
 		phase = Phase.CLEARED
 		_wait = 1.3
 		hud.play("win")
@@ -473,9 +493,10 @@ func _draw() -> void:
 
 func _draw_food() -> void:
 	var cell := _box.size.x / Maze.SIZE.x
-	var ink := Color(0.86, 0.86, 0.86)
+	var last := nearly()
+	var ink := Ui.ACCENT if last else Color(0.86, 0.86, 0.86)
 	for place in crumbs:
-		Shapes.disc(_food, _screen(Vector2(place) / 2.0), cell * 0.065, ink)
+		Shapes.disc(_food, _screen(Vector2(place) / 2.0), cell * (0.11 if last else 0.065), ink)
 	for at in cheese:
 		_wedge(_food, _screen(Vector2(at)), cell * 0.3)
 
