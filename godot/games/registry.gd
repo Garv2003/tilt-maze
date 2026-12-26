@@ -162,6 +162,12 @@ const LIST := [
 	["who_drew_it", "Who Drew It?", "Party", "Played %d", [3, 10]],
 	["eyes_shut", "Eyes Shut", "Party", "Played %d", [3, 10]],
 	["five_strokes", "Five Strokes", "Party", "Played %d", [4, 10]],
+	["blank_one", "Blank One", "Party", "Played %d", [3, 10]],
+	["loose_plank", "Loose Plank", "Party", "Played %d", [5, 10]],
+	["whats_in_box", "Sock Box", "Party", "Played %d", [3, 8]],
+	["lowest_alone", "Lowest Alone", "Party", "Played %d", [3, 10]],
+	["how_many_of_us", "How Many?", "Party", "Played %d", [4, 10]],
+	["hide_and_peek", "Hide & Peek", "Party", "Played %d", [3, 10]],
 ]
 
 

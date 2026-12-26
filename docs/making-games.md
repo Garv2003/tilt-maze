@@ -48,6 +48,9 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
 - `thumb.gd`: how a person or a computer with one button presses late, badly or
   wrongly. `tests/trial.gd` plays whole matches with it, for games round the
   table. `hot_crown` uses both.
+- `page.gd`: pages for games that pass the phone: text that shrinks to fit, a
+  player's mark, a table of points. `tests/watch.gd` checks that no secret
+  leaks, by playing two matches that differ only in it. See `blank_one`.
 - `mascot.gd`: the smiling box, with moods. Pop-ups show it by themselves.
 - `crew.gd`: on top of `seats.gd`, for people on the same side: shared lives and
   score, or two against two. `crossroads` is the example.
