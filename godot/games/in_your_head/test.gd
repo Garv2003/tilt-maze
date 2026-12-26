@@ -96,8 +96,12 @@ func run(t: RefCounted) -> void:
 		game._process(0.001)  # whatever the engine says, only real time counts
 	var real := (Time.get_ticks_usec() - began) / 1e6 - Game.READY_TIME
 	t.check(absf(game.now() - real) < 0.01, "the clock runs in real time, %.3f and %.3f" % [game.now(), real])
+	var before: float = game.now()
+	var asked := Time.get_ticks_usec()
 	OS.delay_msec(70)
-	t.check(absf(game.now() - real - 0.07) < 0.03, "even between two frames")
+	# A busy computer waits longer than asked, so compare with what really passed.
+	var waited := (Time.get_ticks_usec() - asked) / 1e6
+	t.check(waited >= 0.06 and absf(game.now() - before - waited) < 0.01, "even between two frames")
 	game.notification(Node.NOTIFICATION_PAUSED)
 	t.check(game.phase == Game.READY and game.clock == 0.0, "a pause starts the round again")
 	game.free()
