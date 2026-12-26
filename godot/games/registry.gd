@@ -22,7 +22,8 @@ const GROUPS := {
 ## Categories whose games wait for the player.
 const CALM := ["Classics", "Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
 ## Games in those categories that never stand still, so they always run at full rate.
-const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker"]
+const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker",
+	"through_gap", "over_net", "spot_kick"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -60,6 +61,9 @@ const LIST := [
 	["bank_shot", "Bank Shot", "Aim", "Best %d"],
 	["ten_down", "Ten Down", "Aim", "Best %d"],
 	["skipstone", "Skipstone", "Aim", "Best %d"],
+	["last_stone", "Last Stone", "Aim", "Beat rival %d", [1, 2]],
+	["thread_pair", "Thread Pair", "Aim", "Beat rival %d", [1, 2]],
+	["hill_and_wind", "Hill & Wind", "Aim", "Beat rival %d", [1, 2]],
 	["all_white", "All White", "Think", "Board %d"],
 	["tip_over", "Tip Over", "Think", "Level %d"],
 	["full_coat", "Full Coat", "Think", "Room %d"],
@@ -94,6 +98,9 @@ const LIST := [
 	["sent_there", "Sent There", "Versus", "Beat level %d", [1, 2]],
 	["corner_only", "Corners Only", "Versus", "Beat level %d", [1, 2]],
 	["long_way_round", "Long Way", "Versus", "Beat level %d", [1, 2]],
+	["through_gap", "Mind the Gap", "Versus", "Beat rival %d", [1, 2]],
+	["spot_kick", "Spot Kick", "Versus", "Beat rival %d", [1, 2]],
+	["over_net", "Over the Net", "Versus", "Beat rival %d", [1, 2]],
 	["drift_ring", "Drift Ring", "Tap", "Best %d", [1, 2]],
 	["blackout", "Blackout", "Remember", "Best %d"],
 	["ghost_step", "Ghost Step", "Remember", "Best %d"],

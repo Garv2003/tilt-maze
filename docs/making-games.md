@@ -43,6 +43,8 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   moving pieces. `ludo` is the example.
 - `discs.gd`: round pieces that slide, bump and stop, the same every time.
   `carrom` is the example.
+- `sides.gd`: a duel with one person on the left and one on the right.
+- `fine_aim.gd`: slow, exact aiming with the keyboard.
 - `board_duel.gd` with `mind.gd`: turn-based boards for two, or one against the
   computer. `four_fall` is the example.
 - `pass.gd`: three to ten people passing one device: cover screen, secret views
