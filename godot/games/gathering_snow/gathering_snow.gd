@@ -17,6 +17,8 @@ const GAIN := 0.066  # how much things add
 const CHARGE := 1.35  # this much bigger than the ball can be taken at speed
 const FAST := 0.72  # share of full speed that counts as a charge
 const LOSS := 0.98
+const CARE := 0.01  # each thing taken since the last bump adds this much growth
+const MOST_CARE := 40
 const STUCK := 16  # things of each kind seen on the ball
 const TRAIL := 70
 const CELL := 4.0
@@ -58,6 +60,8 @@ var _mark := 0
 var _marked := Vector2.ZERO
 var _sun := Control.new()
 var _called := false
+var _look := 0.0
+var lead := Vector2.ZERO  # way to the nearest thing to take, when none is close
 
 
 func _ready() -> void:
@@ -148,6 +152,8 @@ func restart() -> void:
 	_smooth = Vector2.ZERO
 	_marked = Vector2.ZERO
 	_called = false
+	_look = 0.0
+	lead = Vector2.ZERO
 	_far = 7.0 + SMALL * 8.5
 	_ball.basis = Basis()
 	_tilt.calibrate()
@@ -172,12 +178,14 @@ func _scatter() -> void:
 	for kind in range(Things.KINDS.size() - 1, -1, -1):
 		var info: Array = Things.KINDS[kind]
 		var wide: float = info[1]
+		var spin := rng.randf() * TAU
 		for i in range(starts[kind], starts[kind + 1]):
 			var spot := Vector2.ZERO
 			for go in 14:
 				# Small things lie thickest in the middle, where the run begins.
 				var far: float = info[3] + 1.0 + (WORLD - 1.0 - wide - info[3]) * pow(rng.randf(), 1.0 if kind > 2 else 0.85)
-				spot = Vector2.from_angle(rng.randf() * TAU) * far
+				# A slice of the village for each, so that no run has an empty side.
+				spot = Vector2.from_angle(spin + (i + rng.randf() * (1.0 + go * 0.5)) * TAU / info[2]) * far
 				if _free(spot, wide):
 					break
 			places[i] = spot
@@ -211,8 +219,32 @@ func near(spot: Vector2, far: float) -> Array:
 	return found
 
 
+## Where to go when the ground around is empty. Zero while something is near.
+func _find() -> Vector2:
+	var best := INF
+	var spot := at
+	for kind in Things.KINDS.size():
+		var wide: float = Things.KINDS[kind][1]
+		# Not worth a trip: crumbs for a ball this large.
+		if wide > size or wide < size * 0.3:
+			continue
+		for i in range(starts[kind], starts[kind + 1]):
+			if kinds[i] >= 0:
+				var far := at.distance_squared_to(places[i])
+				if far < best:
+					best = far
+					spot = places[i]
+	return at.direction_to(spot) if best < INF and sqrt(best) > 2.5 + size * 3.0 else Vector2.ZERO
+
+
 func top_speed() -> float:
 	return 2.4 + 3.4 * pow(size, 0.8)
+
+
+## Rolling with care pays: the longer without a bump, the faster it grows. A
+## small ball gets help, so that nobody is stuck at the start.
+func growth() -> float:
+	return 1.0 + mini(_row, MOST_CARE) * CARE + maxf(0.0, 0.7 - size)
 
 
 ## True when a thing of this size can be taken, at this speed.
@@ -228,6 +260,10 @@ func advance(delta: float, steer := Vector2.ZERO) -> void:
 	_slow -= delta
 	if _tick < -1.2:
 		_chain = 0
+	_look -= delta
+	if _look <= 0.0:
+		_look = 0.4
+		lead = _find()
 	if left <= 12.0 and not _called:
 		_called = true
 		hud.show_hint("The sun is setting", 4.0)
@@ -279,7 +315,7 @@ func _take(i: int, wide: float) -> void:
 	var gone := Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3(0, -50, 0))
 	_lying[kind].multimesh.set_instance_transform(i - starts[kind], gone)
 	_cells[Vector2i((places[i] / CELL).floor())].erase(i)
-	size += GAIN * wide * wide / size / (0.8 + 1.0 * size)
+	size += GAIN * wide * wide / size / (0.8 + 1.0 * size) * growth()
 	# It sticks out of the side of the ball that touched it.
 	var away := Vector3(places[i].x - at.x, -size * 0.35, places[i].y - at.y).normalized()
 	var out := (_ball.basis.inverse() * away).normalized()
@@ -302,7 +338,7 @@ func _take(i: int, wide: float) -> void:
 	_row += 1
 	if _row % 12 == 0:
 		hud.play("good", 0.9 + minf(_row / 12.0, 8.0) * 0.06)
-		hud.show_hint("%d without a bump" % _row, 2.0)
+		hud.show_hint("%d without a bump, growing faster" % _row if _row <= MOST_CARE else "%d without a bump" % _row, 2.0)
 	_sizes()
 
 
@@ -381,6 +417,12 @@ func refresh() -> void:
 ## The sun goes down along a curve at the top right.
 func _draw_sun() -> void:
 	# Dark bands keep the words readable over the village.
+	if lead != Vector2.ZERO and not ended:
+		var middle := _camera.unproject_position(Vector3(at.x, 0, at.y))
+		var reach_out := middle.distance_to(_camera.unproject_position(Vector3(at.x + size, 0, at.y))) + 70.0
+		var tip := middle + lead * (reach_out + 34.0)
+		var side := lead.orthogonal() * 26.0
+		_sun.draw_colored_polygon(PackedVector2Array([tip, middle + lead * reach_out + side, middle + lead * reach_out - side]), Ui.ACCENT)
 	_sun.draw_rect(Rect2(0, 0, _sun.size.x, hud.area().position.y - 8.0), Color(0, 0, 0, 0.8))
 	_sun.draw_rect(Rect2(0, hud.area().end.y + 8.0, _sun.size.x, _sun.size.y), Color(0, 0, 0, 0.8))
 	var from := Vector2(_sun.size.x - 210.0, 150.0)

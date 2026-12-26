@@ -11,6 +11,7 @@ const Hills := preload("res://games/heavy_feather/hills.gd")
 
 const DT := 1.0 / 120
 const ROUND := 0.55
+const BIRD := 1.5
 const LIGHT := 6.5  # pull while the finger is up
 const HEAVY := 34.0
 const SLOWEST := 5.5
@@ -249,9 +250,10 @@ func _draw() -> void:
 	var body := PackedVector2Array()
 	var first := at.x - room.size.x * 0.27 / unit - 0.5
 	var count := 44
+	var zero := _at(Vector2.ZERO)
 	for i in count + 1:
 		var x := first + (_zoom + 1.0) * i / count
-		var top := _at(Vector2(x, hills.height(x)))
+		var top := zero + Vector2(x, -hills.height(x)) * unit
 		ridge.append(top)
 		body.append(top)
 		body.append(Vector2(top.x, floor_y))
@@ -278,7 +280,9 @@ func _draw() -> void:
 			if x < dark - 12.0:
 				Shapes.tile(self, Vector2(x, room.position.y + star.y * room.size.y * 0.8), 7.0, 0.1, Color.WHITE)
 		draw_line(Vector2(dark, room.position.y), Vector2(dark, floor_y), Color.WHITE, 5.0)
-	_draw_bird(_at(at), unit * ROUND)
+	# Drawn larger than it is, standing on the same spot.
+	var wide_bird := maxf(unit * ROUND, 13.0) * BIRD
+	_draw_bird(_at(at) - Vector2(0, wide_bird - unit * ROUND), wide_bird)
 	for mark in _marks:
 		var place := _at(mark[0]) - Vector2(0, mark[2] * 50.0)
 		var wide := _font.get_string_size(mark[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x
@@ -289,7 +293,6 @@ func _draw() -> void:
 
 ## Round and open while light, solid and with folded wings while heavy.
 func _draw_bird(place: Vector2, wide: float) -> void:
-	wide = maxf(wide, 13.0)
 	Shapes.disc(self, place, wide * 1.2, Color.BLACK)
 	Shapes.disc(self, place, wide, Ui.ACCENT)
 	var way := speed.normalized() * Vector2(1, -1)

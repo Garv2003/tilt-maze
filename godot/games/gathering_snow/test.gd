@@ -41,7 +41,7 @@ func step(game: Node) -> void:
 
 func _choose(game: Node) -> Vector2:
 	var best := 0.0
-	var way: Vector2 = -game.at.normalized()
+	var way: Vector2 = game.lead if game.lead != Vector2.ZERO else -game.at.normalized()
 	var off := Vector2.ZERO
 	var quick: float = game.speed.length()
 	var sharp: bool = person == null or not person.slips()

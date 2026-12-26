@@ -16,7 +16,7 @@ What the search showed (December 2026):
 Levels are made by code and proven by a solver. Every colour also has a shape,
 because our games show one colour and because some people do not see colours.
 
-## Batch 35
+## Batch 36
 
 **201. `row_drop` ROW DROP** · Classics · 1 · 2D · live
 Crates fall into a wide tray. Drag to steer, tap to turn, flick down to drop. A full row is packed away and the rest comes down.
