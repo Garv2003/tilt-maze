@@ -31,24 +31,28 @@ static func tile(canvas: CanvasItem, at: Vector2, side: float, corner: float, co
 	_draw(canvas, _picture(snappedf(corner * 2.0, 0.04), 1.0), at, side / 2.0, color)
 
 
-## A block of any length with rounded corners. The colour must not be see-through,
-## because its parts overlap.
+## A block of any length with rounded corners: the picture's two halves with its
+## middle pulled long between them. They never overlap, so the edge stays even.
 static func bar(canvas: CanvasItem, rect: Rect2, radius: float, color: Color) -> void:
 	var short := minf(rect.size.x, rect.size.y)
 	if short <= 0.0:
 		return
-	var corner := minf(radius / short, 0.5)
-	var half := Vector2(short, short) / 2.0
-	tile(canvas, rect.position + half, short, corner, color)
-	if not is_equal_approx(rect.size.x, rect.size.y):
-		tile(canvas, rect.end - half, short, corner, color)
-		# The middle is the same picture pulled long, so its edges are as soft.
-		var flat := rect.size.x > rect.size.y
-		var reach := half.x * HALF / (HALF - MARGIN)
-		var over := Vector2(-half.x, reach - half.x) if flat else Vector2(reach - half.x, -half.x)
-		var strip := Rect2(HALF - 1.0, 0, 2, SIZE) if flat else Rect2(0, HALF - 1.0, SIZE, 2)
-		canvas.draw_texture_rect_region(_picture(snappedf(corner * 2.0, 0.04), 1.0),
-			rect.grow_individual(over.x, over.y, over.x, over.y), strip, color)
+	var picture := _picture(snappedf(minf(radius / short, 0.5) * 2.0, 0.04), 1.0)
+	var half := short / 2.0
+	var reach := half * HALF / (HALF - MARGIN)
+	var all := rect.grow(reach - half)
+	if is_equal_approx(rect.size.x, rect.size.y):
+		canvas.draw_texture_rect(picture, all, false, color)
+		return
+	var flat := rect.size.x > rect.size.y
+	var end := Vector2(reach, all.size.y) if flat else Vector2(all.size.x, reach)
+	var way := Vector2(reach, 0) if flat else Vector2(0, reach)
+	var piece := Vector2(HALF, SIZE) if flat else Vector2(SIZE, HALF)
+	var far := Vector2(HALF, 0) if flat else Vector2(0, HALF)
+	var thin := Vector2(2, SIZE) if flat else Vector2(SIZE, 2)
+	canvas.draw_texture_rect_region(picture, Rect2(all.position, end), Rect2(Vector2.ZERO, piece), color)
+	canvas.draw_texture_rect_region(picture, Rect2(all.position + way, all.size - way * 2.0), Rect2(far - far / HALF, thin), color)
+	canvas.draw_texture_rect_region(picture, Rect2(all.end - end, end), Rect2(far, piece), color)
 
 
 static func _draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, radius: float, color: Color) -> void:

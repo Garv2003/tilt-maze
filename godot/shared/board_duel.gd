@@ -245,6 +245,7 @@ func _finish() -> void:
 		lines.append(score_line())
 	if winner < 2:
 		wins[winner] += 1
+		queue_redraw()
 	if not duo and winner == 0:
 		Save.submit(_id, strength + 1)
 		_climb = strength < 2
