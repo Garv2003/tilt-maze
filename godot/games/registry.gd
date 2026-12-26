@@ -22,7 +22,7 @@ const GROUPS := {
 ## Categories whose games wait for the player.
 const CALM := ["Classics", "Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
 ## Games in those categories that never stand still, so they always run at full rate.
-const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze"]
+const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -34,6 +34,11 @@ const LIST := [
 	["munch_maze", "Munch Maze", "Classics", "Best %d"],
 	["stone_paper", "Stone Paper", "Classics", "Beat rival %d", [1, 2]],
 	["tic_tac_toe", "Tic Tac Toe", "Classics", "Beat level %d", [1, 2]],
+	["carrom", "Carrom", "Classics", "Beat rival %d", [1, 2]],
+	["bingo", "Bingo", "Classics", "Won %d", [1, 4]],
+	["brick_breaker", "Brick Break", "Classics", "Level %d"],
+	["bubble_shooter", "Bubble Pop", "Classics", "Level %d"],
+	["word_search", "Word Search", "Classics", "Level %d"],
 	["maze", "Tilt Maze", "Steer", "Level %d"],
 	["sinkhole", "Sinkhole", "Steer", "Best %d"],
 	["downdraft", "Downdraft", "Steer", "Best %d"],

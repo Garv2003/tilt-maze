@@ -41,6 +41,8 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   score, or two against two. `crossroads` is the example.
 - `board_race.gd`: dice games for four seats: turns, the die, extra throws and
   moving pieces. `ludo` is the example.
+- `discs.gd`: round pieces that slide, bump and stop, the same every time.
+  `carrom` is the example.
 - `board_duel.gd` with `mind.gd`: turn-based boards for two, or one against the
   computer. `four_fall` is the example.
 - `pass.gd`: three to ten people passing one device: cover screen, secret views
