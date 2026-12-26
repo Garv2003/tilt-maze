@@ -6,6 +6,7 @@ signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
 const Hud := preload("res://shared/hud.gd")
+const Shapes := preload("res://shared/shapes.gd")
 const Save := preload("res://shared/save.gd")
 
 const SIDE := 6
@@ -45,13 +46,13 @@ var _show_cursor := false
 var _board := Rect2()
 var _moving := true
 var _knocked := false
-var _box := StyleBoxFlat.new()
 var _undo := _make_button("Undo", undo)
 var _hint := _make_button("Hint", hint)
 var _reset := _make_button("Start over", restart)
 
 
 func _ready() -> void:
+	Shapes.prepare(self)
 	hud.setup(self, "way_out", "WAY OUT", HINT)
 	hud.next.connect(func() -> void: deal(level + 1))
 	deal(Save.best("way_out") + 1)
@@ -374,7 +375,7 @@ func _draw() -> void:
 	_draw_frame(cell, lines[bar])
 	for y in SIDE:
 		for x in SIDE:
-			draw_circle(_point(x + 0.5, y + 0.5), 4.0, Ui.DIM)
+			Shapes.disc(self, _point(x + 0.5, y + 0.5), 4.0, Ui.DIM)
 	for wall in walls:
 		var rect := Rect2(_point(wall.x, wall.y), Vector2(cell, cell)).grow(-cell * 0.05)
 		_rounded(rect, Color(0.2, 0.2, 0.2), cell * 0.1)
@@ -424,9 +425,7 @@ func _arrow_head(at: Vector2, size: float, color: Color, thick: float) -> void:
 
 
 func _rounded(rect: Rect2, color: Color, radius: float) -> void:
-	_box.bg_color = color
-	_box.set_corner_radius_all(int(radius))
-	draw_style_box(_box, rect)
+	Shapes.bar(self, rect, radius, color)
 
 
 func _make_button(text: String, action: Callable) -> Button:

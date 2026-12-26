@@ -7,6 +7,7 @@ signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
 const Hud := preload("res://shared/hud.gd")
+const Shapes := preload("res://shared/shapes.gd")
 
 const SIDE := 4
 const CELLS := SIDE * SIDE
@@ -51,6 +52,7 @@ var _box := StyleBoxFlat.new()
 
 
 func _ready() -> void:
+	Shapes.prepare(self)
 	hud.setup(self, "hot_merge", "HOT MERGE")
 	restart()
 
@@ -331,15 +333,13 @@ func _tile(at: Vector2, side: float, number: int, is_hot: bool, size: float) -> 
 	_text(at, str(number), int(side * [0.46, 0.46, 0.42, 0.34, 0.28, 0.23][mini(digits, 5)] * size), ink)
 	if is_hot:
 		var badge := at + Vector2(wide, -wide) * 0.36
-		draw_circle(badge, side * 0.21, Color.BLACK, true, -1.0, true)
-		draw_circle(badge, side * 0.18, Ui.ACCENT, false, 4.0, true)
+		Shapes.disc(self, badge, side * 0.21, Color.BLACK)
+		Shapes.ring(self, badge, side * 0.18 + 2.0, 0.15, Ui.ACCENT)
 		_text(badge, "x%d" % heat, int(side * 0.2), Color.WHITE)
 
 
 func _plate(at: Vector2, wide: float, radius: float, color: Color) -> void:
-	_box.bg_color = color
-	_box.set_corner_radius_all(int(radius))
-	draw_style_box(_box, Rect2(at - Vector2(wide, wide) / 2.0, Vector2(wide, wide)))
+	Shapes.tile(self, at, wide, minf(radius / wide, 0.5), color)
 
 
 func _text(at: Vector2, text: String, size: int, color: Color, edge := 0) -> void:

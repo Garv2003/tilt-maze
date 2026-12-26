@@ -48,7 +48,6 @@ var _wave := 0.0
 var _moving := true
 var _seen := Rect2()
 var _had_cursor := false
-var _box := StyleBoxFlat.new()
 var _input := GridInput.new()
 var _undo := _button("Undo", undo)
 var _hint := _button("Hint", hint)
@@ -347,11 +346,10 @@ func _draw() -> void:
 	var side := rect.size.x / size
 	for i in cells.size():
 		var at := rect.position + Vector2(i % size, i / size) * side
-		_box.bg_color = Color(0.25, 0.25, 0.25) if given[i] else Color.BLACK
-		_box.border_color = Color(0.25, 0.25, 0.25) if given[i] else Color(0.42, 0.42, 0.42)
-		_box.set_border_width_all(3)
-		_box.set_corner_radius_all(int(side * 0.12))
-		draw_style_box(_box, Rect2(at, Vector2(side, side)).grow(-side * 0.04))
+		var middle := at + Vector2(side, side) / 2.0
+		Shapes.tile(self, middle, side * 0.92, 0.13, Color(0.25, 0.25, 0.25) if given[i] else Color(0.42, 0.42, 0.42))
+		if not given[i]:
+			Shapes.tile(self, middle, side * 0.92 - 6.0, 0.12, Color.BLACK)
 		if cells[i] == 0:
 			continue
 		var pop := clampf(_age[i] / POP_TIME, 0.0, 1.0)

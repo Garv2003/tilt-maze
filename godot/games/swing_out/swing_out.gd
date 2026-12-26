@@ -6,6 +6,7 @@ signal exit_requested
 
 const Ui := preload("res://shared/ui.gd")
 const Hud := preload("res://shared/hud.gd")
+const Shapes := preload("res://shared/shapes.gd")
 
 const FIELD := Vector2(660, 980)
 const VOID := 960.0
@@ -54,6 +55,7 @@ var _trail := PackedVector2Array()
 
 
 func _ready() -> void:
+	Shapes.prepare(self)
 	hud.setup(self, "swing_out", "SWING OUT", "HOLD TO SWING, LET GO TO FLY")
 	restart()
 
@@ -304,22 +306,22 @@ func _draw() -> void:
 	elif not next.is_empty():
 		var way: Vector2 = next.at - pos
 		for i in range(1, 8):
-			draw_circle(pos + way * i / 8.0, 3.5, Color(1, 1, 1, 0.55))
+			Shapes.disc(self, pos + way * i / 8.0, 4.0, Color(1, 1, 1, 0.55))
 	for i in range(1, _trail.size()):
 		draw_line(_trail[i - 1], _trail[i], Color(Ui.ACCENT, 0.65 * i / _trail.size()), 20.0 * i / _trail.size())
-	draw_circle(pos, 26.0, Color.BLACK, true, -1.0, true)
-	draw_circle(pos, 20.0, Ui.ACCENT, true, -1.0, true)
+	Shapes.disc(self, pos, 26.0, Color.BLACK)
+	Shapes.disc(self, pos, 20.0, Ui.ACCENT)
 	if _pop < 0.9:
 		_text(pos + Vector2(0, -50.0 - _pop * 60.0), _pop_text, 40, Color(1, 1, 1, minf(1.0, (0.9 - _pop) * 4.0)))
 
 
 ## The arc round a peg is how long it will still hold.
 func _draw_peg(item: Dictionary, wanted: bool) -> void:
-	draw_circle(item.at, 13.0, Color.WHITE, true, -1.0, true)
+	Shapes.disc(self, item.at, 13.0, Color.WHITE)
 	if item.number == 0:
 		return
 	var left: float = item.life / item.full
-	draw_circle(item.at, 30.0, Ui.DIM, false, 3.0, true)
+	Shapes.ring(self, item.at, 31.5, 0.1, Ui.DIM)
 	draw_arc(item.at, 30.0, -PI / 2.0, -PI / 2.0 + TAU * left, 32, Color.WHITE, 9.0 if wanted or item == peg else 5.0, true)
 
 

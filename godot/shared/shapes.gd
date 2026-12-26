@@ -31,6 +31,26 @@ static func tile(canvas: CanvasItem, at: Vector2, side: float, corner: float, co
 	_draw(canvas, _picture(snappedf(corner * 2.0, 0.04), 1.0), at, side / 2.0, color)
 
 
+## A block of any length with rounded corners. The colour must not be see-through,
+## because its parts overlap.
+static func bar(canvas: CanvasItem, rect: Rect2, radius: float, color: Color) -> void:
+	var short := minf(rect.size.x, rect.size.y)
+	if short <= 0.0:
+		return
+	var corner := minf(radius / short, 0.5)
+	var half := Vector2(short, short) / 2.0
+	tile(canvas, rect.position + half, short, corner, color)
+	if not is_equal_approx(rect.size.x, rect.size.y):
+		tile(canvas, rect.end - half, short, corner, color)
+		# The middle is the same picture pulled long, so its edges are as soft.
+		var flat := rect.size.x > rect.size.y
+		var reach := half.x * HALF / (HALF - MARGIN)
+		var over := Vector2(-half.x, reach - half.x) if flat else Vector2(reach - half.x, -half.x)
+		var strip := Rect2(HALF - 1.0, 0, 2, SIZE) if flat else Rect2(0, HALF - 1.0, SIZE, 2)
+		canvas.draw_texture_rect_region(_picture(snappedf(corner * 2.0, 0.04), 1.0),
+			rect.grow_individual(over.x, over.y, over.x, over.y), strip, color)
+
+
 static func _draw(canvas: CanvasItem, picture: Texture2D, at: Vector2, radius: float, color: Color) -> void:
 	var reach := radius * HALF / (HALF - MARGIN)
 	canvas.draw_texture_rect(picture, Rect2(at.x - reach, at.y - reach, reach * 2.0, reach * 2.0), false, color)

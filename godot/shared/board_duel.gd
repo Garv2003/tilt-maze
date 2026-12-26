@@ -397,6 +397,11 @@ func draw_piece(side: int, at: Vector2, radius: float) -> void:
 
 
 func rounded(rect: Rect2, fill: Color, radius: float, edge := Color.BLACK, width := 0) -> void:
+	if fill.a >= 1.0 and (width <= 0 or edge.a >= 1.0):
+		if width > 0:
+			Shapes.bar(self, rect, radius, edge)
+		Shapes.bar(self, rect.grow(-maxi(width, 0)), radius - maxi(width, 0), fill)
+		return
 	_box.draw_center = true
 	_box.bg_color = fill
 	_box.border_color = edge
