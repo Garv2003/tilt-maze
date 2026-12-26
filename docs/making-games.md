@@ -37,6 +37,10 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
   Use it whenever a frame has more than about ten of them.
 - `seats.gd`: one to four people round one device, a corner and a button each,
   with lobby, computer players, points and the end. `not_me` is the example.
+- `card_table.gd`: a table for card games: sliding cards, big buttons, a key
+  cursor, and hands only their owner may see. `people.gd`: `pass.gd` for one to
+  four people with computers in the empty chairs. `change_suit` is the example.
+- `mascot.gd`: the smiling box, with moods. Pop-ups show it by themselves.
 - `crew.gd`: on top of `seats.gd`, for people on the same side: shared lives and
   score, or two against two. `crossroads` is the example.
 - `board_race.gd`: dice games for four seats: turns, the die, extra throws and

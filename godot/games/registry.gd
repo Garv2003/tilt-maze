@@ -23,7 +23,7 @@ const GROUPS := {
 const CALM := ["Classics", "Think", "Numbers", "Versus", "Cards", "Remember", "Party"]
 ## Games in those categories that never stand still, so they always run at full rate.
 const LIVE := ["push_over", "walled_in", "face_off", "hair_trigger", "ghost_step", "munch_maze", "brick_breaker",
-	"through_gap", "over_net", "spot_kick", "drop_and_double"]
+	"through_gap", "over_net", "spot_kick", "drop_and_double", "quick_piles"]
 
 ## id, title, category, how the saved best reads on the menu, and the fewest and
 ## most players when it is not a game for one.
@@ -91,6 +91,11 @@ const LIST := [
 	["up_down", "Up Down", "Cards", "Best %d"],
 	["pocket_dice", "Pocket Dice", "Cards", "Best %d"],
 	["free_tiles", "Free Tiles", "Cards", "Table %d"],
+	["clean_table", "Clean Table", "Cards", "Beat rival %d", [1, 2]],
+	["change_suit", "Change Suit", "Cards", "%d won", [1, 4]],
+	["quick_piles", "Quick Piles", "Cards", "Beat rival %d", [1, 2]],
+	["blind_bids", "Secret Nine", "Cards", "Beat rival %d", [1, 2]],
+	["tidy_hand", "Tidy Hand", "Cards", "Beat rival %d", [1, 2]],
 	["push_over", "Push Over", "Versus", "Beat rival %d", [1, 2]],
 	["walled_in", "Walled In", "Versus", "Beat rival %d", [1, 2]],
 	["face_off", "Face Off", "Versus", "Beat rival %d", [1, 2]],
