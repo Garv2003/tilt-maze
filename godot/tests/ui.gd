@@ -60,7 +60,12 @@ func go() -> void:
 	root.add_child(main)
 	OS.low_processor_usage_mode = false
 	root.size = Vector2i(405, 900)
+	await create_timer(0.8).timeout
 	await shot("home")
+	main._menu._go_to("Cards")
+	await shot("jump")
+	say(main._menu._now == "Cards", "a tab leads to its tray")
+	main._menu._scroll.scroll_vertical = 0
 	say(small(main._menu, []).is_empty(), "home buttons big enough and named %s" % [small(main._menu, [])])
 	main._menu._open_settings()
 	await shot("settings")

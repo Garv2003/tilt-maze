@@ -12,6 +12,7 @@ const Settings := preload("res://shared/settings.gd")
 const Sfx := preload("res://shared/sfx.gd")
 const Fx := preload("res://shared/fx.gd")
 const Sheet := preload("res://shared/sheet.gd")
+const Mascot := preload("res://shared/mascot.gd")
 
 const TOP := 190.0  # height kept for the title and score
 const BOTTOM := 110.0  # height kept for the hint
@@ -165,7 +166,7 @@ func finish(value: int, headline := "") -> void:
 		detail = "Your best was %d" % before if before > 0 else "Your first score"
 	elif value == top:
 		detail = "Same as your best"
-	_open_panel(headline, str(value), detail, [["PLAY AGAIN", retry.emit]], LOOK_BACK)
+	_open_panel(headline, str(value), detail, [["PLAY AGAIN", retry.emit]], LOOK_BACK, Mascot.Mood.BEAMING if record else Mascot.Mood.HAPPY)
 
 
 ## Ends a match with no score, such as two players on one phone. Pass `lost`
@@ -173,7 +174,7 @@ func finish(value: int, headline := "") -> void:
 func finish_match(headline: String, detail := "", lost := false) -> void:
 	play("bad" if lost else "win")
 	buzz(60)
-	_open_panel(headline, "", detail, [["PLAY AGAIN", retry.emit]], LOOK_LONGER)
+	_open_panel(headline, "", detail, [["PLAY AGAIN", retry.emit]], LOOK_LONGER, Mascot.Mood.HAPPY if lost else Mascot.Mood.BEAMING)
 
 
 ## Ends a level. `level` is saved as the highest one cleared; the game deals the
@@ -182,13 +183,13 @@ func cleared(level: int, headline := "CLEARED", detail := "") -> void:
 	Save.submit(id, level)
 	play("win")
 	buzz(30)
-	_open_panel(headline, "", detail, [["NEXT", next.emit], ["AGAIN", retry.emit]], LOOK_BACK)
+	_open_panel(headline, "", detail, [["NEXT", next.emit], ["AGAIN", retry.emit]], LOOK_BACK, Mascot.Mood.BEAMING)
 
 
 func pause() -> void:
 	if _panel != null:
 		return
-	_open_panel("PAUSED", "", _how, [["RESUME", Callable()], ["RESTART", retry.emit]], 0.0, true)
+	_open_panel("PAUSED", "", _how, [["RESUME", Callable()], ["RESTART", retry.emit]], 0.0, Mascot.Mood.ASLEEP, true)
 	_paused = true
 	_panel.dismissed.connect(_choose.bind(Callable()))
 	get_tree().paused = true
@@ -198,12 +199,13 @@ func is_open() -> bool:
 	return _panel != null
 
 
-func _open_panel(headline: String, big: String, detail: String, choices: Array, wait: float, switches := false) -> void:
+func _open_panel(headline: String, big: String, detail: String, choices: Array, wait: float, mood: int, switches := false) -> void:
 	_close_panel(false)
 	_panel_wait = wait + PANEL_DELAY
 	_panel = Sheet.new()
 	add_child(_panel)
 	_panel.open(Ui.ACCENT, Ui.sentence(headline), wait)
+	_panel.face(mood, wait)
 	if big != "":
 		_panel.text(big, 150)
 	if detail != "":

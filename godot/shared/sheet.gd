@@ -4,10 +4,13 @@ extends ColorRect
 
 const Ui := preload("res://shared/ui.gd")
 const Settings := preload("res://shared/settings.gd")
+const Mascot := preload("res://shared/mascot.gd")
+const Switch := preload("res://shared/switch.gd")
 
 const EDGE := 24.0
 const WIDEST := 672.0
 const SLIDE := 60.0
+const FACE := 168.0  # the box that looks over the edge
 
 signal dismissed  ## a tap beside the tray, for those who want to close it
 
@@ -69,6 +72,20 @@ func _keep_focus(node: Control) -> void:
 		first.grab_focus.call_deferred()
 
 
+## The smiling box looks over the edge of the tray.
+func face(mood: int, wait := 0.0) -> void:
+	var box := Mascot.new(FACE)
+	box.mood = mood
+	add_child(box)
+	move_child(box, 0)
+	var stand := func() -> void:
+		box.position = Vector2(_tray.position.x + (_tray.size.x - FACE) / 2.0, _tray.position.y - FACE * 0.77)
+	_tray.item_rect_changed.connect(stand)
+	stand.call()
+	if Settings.effects and mood == Mascot.Mood.BEAMING:
+		create_tween().tween_callback(box.hop).set_delay(wait + 0.2)
+
+
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
@@ -105,34 +122,19 @@ func buttons(choices: Array, kind := Ui.Kind.INK) -> void:
 
 ## On and off switches for the named settings, `across` in a line.
 func switches(names: Array, across: int, changed: Callable) -> void:
+	names = names.filter(func(item: Array) -> bool: return Settings.usable(item[0]))
 	var grid := GridContainer.new()
-	grid.columns = across
-	grid.add_theme_constant_override("h_separation", 16)
-	grid.add_theme_constant_override("v_separation", 16)
+	grid.columns = mini(across, names.size())
+	grid.add_theme_constant_override("h_separation", 32)
+	grid.add_theme_constant_override("v_separation", 0)
 	_list.add_child(grid)
 	var values: GDScript = Settings
 	for item in names:
-		var button := Ui.button(item[1])
-		button.custom_minimum_size = Vector2(0, Ui.TOUCH)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		var state := Ui.label("", 32)
-		state.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		state.offset_right = -26
-		state.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		button.add_child(state)
-		var show_state := func() -> void:
-			var on: bool = values.get(item[0])
-			state.text = "On" if on else "Off"
-			button.accessibility_name = "%s, %s" % [item[1], state.text]
-			state.add_theme_color_override("font_color", Color.WHITE if on else Color.BLACK)
-			Ui.style(button, Ui.Kind.DARK if on else Ui.Kind.INK)
-			for look in ["normal", "hover", "pressed"]:
-				button.get_theme_stylebox(look).content_margin_left = 26
-		show_state.call()
-		button.pressed.connect(func() -> void:
+		var row := Switch.new(item[1], values.get(item[0]))
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.pressed.connect(func() -> void:
 			values.set(item[0], not values.get(item[0]))
 			Settings.store()
-			show_state.call()
+			row.turn(values.get(item[0]))
 			changed.call())
-		grid.add_child(button)
+		grid.add_child(row)

@@ -3,6 +3,7 @@ extends Node
 ## phones, tablets and desktops.
 
 const Menu := preload("res://menu.gd")
+const Splash := preload("res://shared/splash.gd")
 const Quality := preload("res://shared/quality.gd")
 const Ui := preload("res://shared/ui.gd")
 const Sfx := preload("res://shared/sfx.gd")
@@ -31,6 +32,10 @@ func _ready() -> void:
 	_sheet.hide()
 	_curtain.add_child(_sheet)
 	add_child(_curtain)
+	if Settings.effects:
+		var splash := Splash.new()
+		add_child(splash)
+		splash.fly.call_deferred(_menu.mark)
 
 
 ## WASD works wherever the arrow keys do.
