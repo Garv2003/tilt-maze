@@ -45,6 +45,9 @@ Good examples: `sinkhole` (2D arcade), `downdraft` (3D arcade), `all_white`
 - `dice.gd`: dice that tumble. `bare_table.gd`: `card_table.gd` for games without
   cards. `chairs.gd`: `people.gd` with a chosen number of people and computers.
   `one_more_roll` is the example.
+- `thumb.gd`: how a person or a computer with one button presses late, badly or
+  wrongly. `tests/trial.gd` plays whole matches with it, for games round the
+  table. `hot_crown` uses both.
 - `mascot.gd`: the smiling box, with moods. Pop-ups show it by themselves.
 - `crew.gd`: on top of `seats.gd`, for people on the same side: shared lives and
   score, or two against two. `crossroads` is the example.

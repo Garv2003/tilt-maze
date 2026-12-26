@@ -154,13 +154,14 @@ static func mark(canvas: CanvasItem, seat: int, at: Vector2, radius: float, ink 
 			var top := at + Vector2(0, -radius)
 			var left := at + Vector2(-radius, radius * 0.75)
 			var right := at + Vector2(radius, radius * 0.75)
-			canvas.draw_colored_polygon(PackedVector2Array([top, right, left]), ink)
+			# A polygon is cut into triangles again in every frame, a primitive is not.
+			canvas.draw_primitive(PackedVector2Array([top, right, left]), PackedColorArray([ink]), PackedVector2Array())
 			for part in [0.42, 0.72]:
 				canvas.draw_line(top.lerp(left, part), top.lerp(right, part), back, radius * 0.17)
 		3:
 			var far := radius * 1.1
-			canvas.draw_colored_polygon(PackedVector2Array([
-				at + Vector2(0, -far), at + Vector2(far, 0), at + Vector2(0, far), at + Vector2(-far, 0)]), ink)
+			canvas.draw_primitive(PackedVector2Array([
+				at + Vector2(0, -far), at + Vector2(far, 0), at + Vector2(0, far), at + Vector2(-far, 0)]), PackedColorArray([ink]), PackedVector2Array())
 			Shapes.disc(canvas, at, radius * 0.34, back)
 
 
